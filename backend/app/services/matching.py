@@ -86,7 +86,7 @@ async def fetch_job_posting_from_url(url: str, timeout: float = 10.0) -> str:
 
 class MatchingService:
     def __init__(self) -> None:
-        self.model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        self.model = "gpt-4o-mini"
         self.timeout = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "45"))
 
     def _get_client(self) -> OpenAI:

@@ -89,7 +89,7 @@ def _get_openai_client() -> OpenAI:
 
 def _generate_structured_json(prompt: str, response_schema: Any) -> dict[str, Any]:
     client = _get_openai_client()
-    model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+    model_name = "gpt-6-luna"
     response = client.responses.parse(
         model=model_name,
         reasoning={"effort": "low"},
