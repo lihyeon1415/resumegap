@@ -778,7 +778,8 @@ async def extract_resume_info(
     client = OpenAI(api_key=api_key)
     try:
         response = client.responses.parse(
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
+            reasoning={"effort": "low"},
             input=[
                 {
                     "role": "system",

@@ -5,7 +5,7 @@ import {
   FileEdit, MessageSquareHeart, ArrowLeft, Layers, Target, Loader2,
   CheckSquare, FileText, Globe, ExternalLink
 } from 'lucide-react';
-import AnnotatedPdfViewer, { extractPdfjsAnchors } from '../components/AnnotatedPdfViewer';
+import AnnotatedPdfViewer, { extractPdfjsAnchors } from './AnnotatedPdfViewer';
 import { apiRequest, apiUrl } from '../api.js';
 
 const STATUS_BADGE = {

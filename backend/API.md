@@ -180,6 +180,19 @@ Authorization: Bearer <access_token>
 
 `GET /analyses/{analysis_id}`는 저장된 분석 결과를 조회합니다. 해당 ID가 없으면 `404 Not Found`를 반환합니다.
 
+## 자소서 채용 공고 맞춤 코칭
+
+`POST /analyses/cover-letter`는 채용 공고 내용과 자소서 본문을 받아 공고 적합도, 강점, 문항별 개선 제안과 수정 예시를 반환합니다. 수정 예시는 원문에 없는 성과나 사실을 만들어내지 않도록 안내합니다.
+
+요청 본문:
+
+```json
+{
+  "job_text": "채용 공고 내용과 요구사항",
+  "cover_letter_text": "분석할 자소서 본문"
+}
+```
+
 ## 지원 현황 관리
 
 `POST /applications`로 지원 현황을 만들고, `GET /applications`와 `GET /applications/{application_id}`로 조회합니다. `PATCH /applications/{application_id}`로 지원 단계, 지원일, 마감일, 다음 할 일과 날짜, 메모를 수정하고 `DELETE /applications/{application_id}`로 삭제합니다.

@@ -28,8 +28,8 @@ from app.routers import (
     resumes,
     stats,
     trash,
+    template,
 )
-
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -43,6 +43,7 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.include_router(template.router)
 
 cors_origins = [
     origin.strip()

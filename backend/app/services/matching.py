@@ -4,7 +4,12 @@ import re
 from bs4 import BeautifulSoup
 import httpx
 from openai import OpenAI
-from app.schemas import MatchingAnalysisResult, MatchingAnalyzeRequest
+from app.schemas import (
+    CoverLetterAnalysisResult,
+    CoverLetterAnalyzeRequest,
+    MatchingAnalysisResult,
+    MatchingAnalyzeRequest,
+)
 
 MATCHING_SYSTEM_PROMPT = """
 당신은 채용공고 요구사항과 지원자 이력서를 비교해 직무 적합도를 평가하는 백엔드 분석 엔진입니다.
@@ -16,6 +21,19 @@ MATCHING_SYSTEM_PROMPT = """
 3. improvement_suggestions의 target_gap_id는 반드시 skill_gaps에 존재하는 gap_id와 일치시켜야 합니다.
 4. improvement_suggestions에는 단순 키워드 암기 대신 이력서 보완·프로젝트 구성·성과 서술 방향을 구체적으로 적으세요.
 5. interview_seeds는 면접 질문 생성기가 바로 쓸 수 있도록 강점 검증과 갭 확인 관점을 제시하세요.
+""".strip()
+
+COVER_LETTER_SYSTEM_PROMPT = """
+당신은 채용공고에 맞춰 자기소개서를 개선하는 전문 코치입니다.
+
+규칙:
+1. 채용공고의 실제 요구사항과 자기소개서의 구체적인 경험·근거를 연결해 평가하세요.
+2. overall_feedback에는 지원 직무 적합도와 가장 중요한 개선 방향을 간결하게 작성하세요.
+3. strengths에는 자기소개서에서 확인되는 강점만 작성하세요.
+4. improvements에는 section_title, 연결되는 job_requirement, 구체적인 feedback, suggested_revision을 작성하세요.
+5. suggested_revision은 원문의 사실과 의미를 유지해야 합니다. 수치·성과·경험을 지어내거나 과장하지 마세요.
+6. 근거가 부족하면 사실을 만들지 말고 어떤 사실이나 수치를 보강해야 하는지 안내하세요.
+7. 모든 피드백은 한국어로 작성하세요.
 """.strip()
 import re
 
@@ -86,7 +104,7 @@ async def fetch_job_posting_from_url(url: str, timeout: float = 10.0) -> str:
 
 class MatchingService:
     def __init__(self) -> None:
-        self.model = "gpt-4o-mini"
+        self.model = os.getenv("OPENAI_MODEL", "gpt-6-luna")
         self.timeout = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "45"))
 
     def _get_client(self) -> OpenAI:
@@ -114,10 +132,10 @@ class MatchingService:
 
         response = client.responses.parse(
             model=self.model,
+            reasoning={"effort": "low"},
             instructions=MATCHING_SYSTEM_PROMPT,
             input=user_prompt,
             text_format=MatchingAnalysisResult,
-            temperature=0.2,
         )
 
         parsed = response.output_parsed
@@ -125,6 +143,34 @@ class MatchingService:
             raise RuntimeError("OpenAI returned an empty or unparseable structured response")
 
         return parsed
+
+    def analyze_cover_letter(
+        self, payload: CoverLetterAnalyzeRequest
+    ) -> CoverLetterAnalysisResult:
+        client = self._get_client()
+        job_text = clean_text(payload.job_text)
+        cover_letter_text = clean_text(payload.cover_letter_text)
+        if not job_text or not cover_letter_text:
+            raise ValueError("채용 공고와 자소서 내용을 모두 입력해 주세요.")
+
+        response = client.responses.parse(
+            model=self.model,
+            reasoning={"effort": "low"},
+            instructions=COVER_LETTER_SYSTEM_PROMPT,
+            input=(
+                f"[채용 공고]\n{job_text[:12000]}\n\n"
+                f"[자소서]\n{cover_letter_text[:12000]}"
+            ),
+            text_format=CoverLetterAnalysisResult,
+        )
+
+        parsed = response.output_parsed
+        if parsed is None:
+            raise RuntimeError("OpenAI returned an empty or unparseable structured response")
+
+        return parsed
+
+
 def build_evidence(
     resume: dict,
     job: dict,

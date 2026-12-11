@@ -49,7 +49,7 @@ const SERVICES = [
     title: 'AI 이력서 개선 피드백',
     desc: '저장한 이력서를 채용 공고와 비교해 보완할 역량과 문장별 개선 방향을 확인합니다.',
     cta: '이력서 피드백 받기',
-    path: '/resume-feedback',
+    path: '/feedback',
     icon: FileText,
     image: '/images/step1.jpg',
   },
@@ -319,7 +319,7 @@ export default function HomePage({ onOpenLogin, onLogin }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {SERVICES.map((srv, idx) => {
               const Icon = srv.icon;
-              const isFeedback = srv.path === '/resume-feedback';
+              const isFeedback = srv.path === '/feedback';
               return (
                 <RevealOnScroll key={srv.path} delay={idx * 90} className={idx === SERVICES.length - 1 ? 'lg:col-span-2' : ''}>
                   {isFeedback ? (

@@ -37,3 +37,4 @@ output/
 tmp/
 ~$*.pptx
 발표자료/node_modules/
+temp_templates/

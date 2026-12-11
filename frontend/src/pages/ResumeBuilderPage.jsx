@@ -1,9 +1,10 @@
+import CustomTemplateSheet from '../components/CustomTemplateSheet';
 import { useState, useEffect, useRef } from 'react';
 import {
   FileText, Save, FolderOpen, Plus, Trash2, Printer, Sparkles,
   CheckCircle2, AlertCircle, User, GraduationCap, Briefcase, Award, X,
   Upload, Wand2, ArrowUpRight, Camera, Shield, Laptop, Compass, RefreshCw, Loader2,
-  ChevronDown, ChevronUp
+  ChevronDown, ChevronUp, Building2
 } from 'lucide-react';
 import { useCareer } from '../App';
 import {
@@ -14,6 +15,7 @@ import {
   suggestResumeTitlesApi,
   extractPdfResumeApi,
 } from '../api/resumeApi';
+
 
 const INITIAL_STATE = {
   id: null,
@@ -39,7 +41,6 @@ const INITIAL_STATE = {
   ],
   summary: '',
 };
-
 function calcKoreanAge(birthStr) {
   if (!birthStr) return '';
   const m = birthStr.match(/((?:19|20)\d{2})[-./년]?\s*(\d{1,2})?[-./월]?\s*(\d{1,2})?/);
@@ -52,7 +53,7 @@ function calcKoreanAge(birthStr) {
   if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) {
     age -= 1;
   }
-  return age > 0 && age < 100 ? `만 ${age}세` : '';
+  return age > 0 && age < 100 ? '만 ' + age + '세' : '';
 }
 
 function calcDurationText(periodStr) {
@@ -74,15 +75,16 @@ function calcDurationText(periodStr) {
   const yrs = Math.floor(diff / 12);
   const mos = diff % 12;
   const parts = [];
-  if (yrs > 0) parts.push(`${yrs}년`);
-  if (mos > 0) parts.push(`${mos}개월`);
-  return parts.length ? `(${parts.join(' ')})` : '';
+  if (yrs > 0) parts.push(yrs + '년');
+  if (mos > 0) parts.push(mos + '개월');
+  return parts.length ? '(' + parts.join(' ') + ')' : '';
 }
 export default function ResumeBuilderPage() {
   const { user, showToast = () => {}, setSharedData = () => {} } = useCareer() || {};
   const userId = user?.id || user?.username || user?.name || 'guest';
   const fileInputRef = useRef(null);
   const photoInputRef = useRef(null);
+  const customTemplateInputRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_STATE);
   const [savedList, setSavedList] = useState([]);
@@ -106,31 +108,91 @@ export default function ResumeBuilderPage() {
   });
 
   const toggleSection = (key) => {
-    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+    setOpenSections((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
   };
 
-  const loadSavedList = async () => {
-    if (!user) {
-      setSavedList([]);
-      return;
+const [customTemplateFile, setCustomTemplateFile] = useState(null);
+const [customSchema, setCustomSchema] = useState(null);
+const [customFontScale, setCustomFontScale] = useState(100);
+const [isConvertingTemplate, setIsConvertingTemplate] = useState(false);
+
+const handleCustomTemplateUpload = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  setCustomTemplateFile(file);
+  setIsConvertingTemplate(true);
+  e.target.value = '';
+
+  try {
+    const payload = new FormData();
+    payload.append('file', file);
+    payload.append('resume_data', JSON.stringify(form));
+
+    const response = await fetch('http://localhost:8000/api/resume/parse-custom-template', {
+      method: 'POST',
+      body: payload,
+    });
+    if (!response.ok) throw new Error('양식 분석 실패');
+
+    const schema = await response.json();
+    setCustomSchema(schema);
+    showToast("'" + file.name + "' 양식이 적용되었습니다. 우측 문서에서 직접 수정할 수 있습니다!");
+  } catch (err) {
+    console.error(err);
+    showToast('기업 양식 분석 중 오류가 발생했습니다.');
+    setCustomTemplateFile(null);
+  } finally {
+    setIsConvertingTemplate(false);
+  }
+};
+
+const handleRemoveCustomTemplate = () => {
+  setCustomTemplateFile(null);
+  setCustomSchema(null);
+  showToast('기본 표준 이력서 양식으로 복귀했습니다.');
+};
+
+  const handlePrintOrDownload = async () => {
+    if (customTemplateFile) {
+      try {
+        showToast('기업 양식 원본 확장자 파일을 생성하고 있습니다...');
+        const payload = new FormData();
+        payload.append('file', customTemplateFile);
+        payload.append('resume_data', JSON.stringify(form));
+
+        const response = await fetch('http://localhost:8000/api/resume/fill-native-template', {
+          method: 'POST',
+          body: payload,
+        });
+
+        if (!response.ok) throw new Error('원본 양식 파일 생성 실패');
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        let ext = customTemplateFile.name.includes('.')
+          ? customTemplateFile.name.substring(customTemplateFile.name.lastIndexOf('.'))
+          : '.docx';
+        if (ext === '.doc') ext = '.docx';
+        if (ext === '.xls') ext = '.xlsx';
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${form.profile.targetCompany || '입사지원서'}_${form.profile.name || '지원자'}${ext}`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast(`원본 양식(${ext}) 파일이 저장되었습니다!`);
+      } catch (err) {
+        console.error(err);
+        showToast('기업 양식 파일 생성 중 오류가 발생했습니다.');
+      }
+    } else {
+      window.print();
     }
-    const list = await fetchResumesApi(userId);
-    setSavedList(Array.isArray(list) ? list : []);
   };
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, []);
-
-  useEffect(() => {
-    loadSavedList();
-    if (user?.name && !form.profile.name) {
-      setForm((prev) => ({
-        ...prev,
-        profile: { ...prev.profile, name: user.name },
-      }));
-    }
-  }, [userId, user]);
 
   const handleSave = async () => {
     if (!user) {
@@ -150,15 +212,14 @@ export default function ResumeBuilderPage() {
         ...prev,
         candidateName: form.profile.name,
         targetPosition: form.profile.targetRole,
-        projectDesc: form.careers.map((c) => `${c.company} (${c.role}): ${c.duties}`).join('\n'),
+        projectDesc: form.careers.map((c) => c.company + ' (' + c.role + '): ' + c.duties).join('\n'),
       }));
       await loadSavedList();
-      showToast(`'${form.title}' 이력서가 저장되었습니다!`);
+      showToast("'" + form.title + "' 이력서가 저장되었습니다!");
     } finally {
       setIsSaving(false);
     }
   };
-
   const handleOpenSavedModal = async () => {
     if (!user) {
       alert('회원 전용 기능입니다. 로그인 후 이용해 주세요.');
@@ -170,6 +231,7 @@ export default function ResumeBuilderPage() {
   };
 
   const handleSelectSaved = (item) => {
+    handleRemoveCustomTemplate();
     setForm({
       ...INITIAL_STATE,
       ...item,
@@ -184,7 +246,7 @@ export default function ResumeBuilderPage() {
       programSkills: item.programSkills?.length ? item.programSkills : INITIAL_STATE.programSkills,
     });
     setIsLoadOpen(false);
-    showToast(`'${item.title}' 이력서를 불러왔습니다.`);
+    showToast("'" + item.title + "' 이력서를 불러왔습니다.");
   };
 
   const handleDeleteSaved = async (e, id) => {
@@ -206,6 +268,7 @@ export default function ResumeBuilderPage() {
       showToast('제목 추천 중 오류가 발생했습니다.');
     }
   };
+
   const handleDiagnose = async () => {
     setIsDiagnosing(true);
     setAppliedPatches({});
@@ -219,7 +282,6 @@ export default function ResumeBuilderPage() {
       setIsDiagnosing(false);
     }
   };
-
   const handleApplyImprovement = (imp, idx) => {
     const fixTypo = (str) =>
       (str || '')
@@ -228,8 +290,8 @@ export default function ResumeBuilderPage() {
 
     const normalizeDateStr = (str) =>
       (str || '')
-        .replace(/(\d{2})년\s*(\d{1,2})월/g, (_, y, m) => `20${y}.${m.padStart(2, '0')}`)
-        .replace(/(?<!\d)(\d{2})\.(\d{2})(?!\.\d)/g, (_, y, m) => `${Number(y) > 30 ? '19' : '20'}${y}.${m}`);
+        .replace(/(\d{2})년\s*(\d{1,2})월/g, (_, y, m) => '20' + y + '.' + m.padStart(2, '0'))
+        .replace(/(?<!\d)(\d{2})\.(\d{2})(?!\.\d)/g, (_, y, m) => (Number(y) > 30 ? '19' : '20') + y + '.' + m);
 
     setForm((prev) => {
       switch (imp.actionType) {
@@ -300,13 +362,12 @@ export default function ResumeBuilderPage() {
     });
 
     setAppliedPatches((prev) => ({ ...prev, [idx]: true }));
-    showToast(`'${imp.title}' 내용이 이력서에 반영되었습니다!`);
+    showToast("'" + imp.title + "' 내용이 이력서에 반영되었습니다!");
   };
-
   const handleRegenerateSummary = () => {
     const validProgs = (form.programSkills || []).filter((p) => p.name && p.name.trim());
     const highProgs = validProgs.filter((p) => p.level === '상').map((p) => p.name.trim());
-    const allProgs = validProgs.map((p) => `${p.name.trim()}(${p.level})`);
+    const allProgs = validProgs.map((p) => p.name.trim() + '(' + p.level + ')');
     const role = form.profile.targetRole?.trim() || '지원 직무';
     const name = form.profile.name?.trim() || '지원자';
     const mainCareer = (form.careers || []).find((c) => c.company && c.company.trim());
@@ -314,13 +375,13 @@ export default function ResumeBuilderPage() {
     const sentences = [];
     if (allProgs.length > 0) {
       const highlight = highProgs.length > 0 ? highProgs.join(', ') : validProgs.slice(0, 2).map((p) => p.name.trim()).join(', ');
-      sentences.push(`${highlight} 등 실무 툴 활용 역량(${allProgs.join(', ')})을 보유한 ${role} 직무 인재 ${name}입니다.`);
+      sentences.push(highlight + ' 등 실무 툴 활용 역량(' + allProgs.join(', ') + ')을 보유한 ' + role + ' 직무 인재 ' + name + '입니다.');
     } else {
-      sentences.push(`직무 전문성과 실행력을 갖춘 ${role} 분야 지원자 ${name}입니다.`);
+      sentences.push('직무 전문성과 실행력을 갖춘 ' + role + ' 분야 지원자 ' + name + '입니다.');
     }
 
     if (mainCareer) {
-      sentences.push(`${mainCareer.company}에서 ${mainCareer.duties || mainCareer.role} 업무를 수행하며 실무 문제 해결 경험을 쌓았습니다.`);
+      sentences.push(mainCareer.company + '에서 ' + (mainCareer.duties || mainCareer.role) + ' 업무를 수행하며 실무 문제 해결 경험을 쌓았습니다.');
     }
 
     setForm((prev) => ({ ...prev, summary: sentences.join(' ') }));
@@ -418,25 +479,19 @@ export default function ResumeBuilderPage() {
   };
 
   const computedAge = calcKoreanAge(form.profile.birth);
-  return (
+    return (
     <div className="space-y-6 pb-16 print:pb-0 print:space-y-0">
-      <style>{`
-        @media print {
-          @page { size: A4 portrait; margin: 8mm 10mm; }
-          body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          header, nav, footer { display: none !important; }
-          #resume-a4-sheet {
-            width: 100% !important; max-width: 100% !important;
-            padding: 0 !important; margin: 0 !important;
-            border: none !important; box-shadow: none !important;
-            font-size: 10.5px !important; line-height: 1.3 !important;
-          }
-          #resume-a4-sheet h1 { font-size: 18px !important; margin-bottom: 2px !important; }
-          #resume-a4-sheet h3 { font-size: 11px !important; margin-bottom: 2px !important; }
-          #resume-a4-sheet table th,
-          #resume-a4-sheet table td { padding: 3px 5px !important; font-size: 10px !important; }
-        }
-      `}</style>
+      <style>{
+        '@media print {' +
+        '  @page { size: A4 portrait; margin: 8mm 10mm; }' +
+        '  body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+        '  header, nav, footer { display: none !important; }' +
+        '  #resume-a4-sheet { width: 100% !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; font-size: 10.5px !important; line-height: 1.3 !important; }' +
+        '  #resume-a4-sheet h1 { font-size: 18px !important; margin-bottom: 2px !important; }' +
+        '  #resume-a4-sheet h3 { font-size: 11px !important; margin-bottom: 2px !important; }' +
+        '  #resume-a4-sheet table th, #resume-a4-sheet table td { padding: 3px 5px !important; font-size: 10px !important; }' +
+        '}'
+      }</style>
 
       {isExtracting && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
@@ -447,7 +502,7 @@ export default function ResumeBuilderPage() {
             <div className="space-y-1.5">
               <h3 className="text-base font-black text-[#162419]">이력서를 분석하고 있습니다</h3>
               <p className="text-xs text-[#546657] leading-relaxed">
-                {extractingFileName ? `'${extractingFileName}' 문서에서 ` : '첨부된 문서에서 '}
+                {extractingFileName ? "'" + extractingFileName + "' 문서에서 " : '첨부된 문서에서 '}
                 인적사항·증명사진·학력·경력·자격증을 추출 중입니다.
               </p>
             </div>
@@ -460,15 +515,14 @@ export default function ResumeBuilderPage() {
 
       <input ref={fileInputRef} type="file" accept=".pdf,.hwp,.hwpx,.xlsx,.xls,.docx" onChange={handleFileExtract} className="hidden" />
       <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-
-      {/* 상단 헤더 + 카테고리별 3분할 카드 */}
+      <input ref={customTemplateInputRef} type="file" accept="*/*" onChange={handleCustomTemplateUpload} className="hidden" />
       <div className="space-y-4 print:hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-black text-[#162419]">한글 이력서 작성</h1>
               <span className="px-2.5 py-0.5 rounded-full bg-[#e3f0e5] text-[#2f6f44] text-[11px] font-extrabold">
-                {user ? `${user.name}님 연동` : '비로그인 · 저장 회원전용'}
+                {user ? user.name + '님 연동' : '비로그인 · 저장 회원전용'}
               </span>
             </div>
             <p className="text-xs text-[#546657] mt-1">
@@ -479,13 +533,23 @@ export default function ResumeBuilderPage() {
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={handleOpenSavedModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-[#e3f0e5] text-[#162419] border border-[#d7e2d8] rounded-xl text-xs font-extrabold transition cursor-pointer"
+            >
+              <FolderOpen className="w-4 h-4 text-[#2f6f44]" />
+              <span>내 이력서 {user ? '(' + savedList.length + ')' : ''}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-                user
+              className={
+                'inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ' +
+                (user
                   ? 'bg-white hover:bg-[#e3f0e5] text-[#162419] border-[#b5d9be]'
-                  : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50'
-              }`}
+                  : 'bg-white text-stone-500 border-stone-200 hover:bg-stone-50')
+              }
             >
               <Save className="w-4 h-4 text-[#2f6f44]" />
               <span>{isSaving ? '저장 중...' : user ? '이력서 저장' : '이력서 저장 (회원전용)'}</span>
@@ -493,15 +557,14 @@ export default function ResumeBuilderPage() {
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintOrDownload}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#2f6f44] hover:bg-[#245735] text-white rounded-xl text-xs font-extrabold shadow-xs transition cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>PDF 저장 / 인쇄</span>
+              <span>{customTemplateFile ? '기업 양식 파일 저장' : 'PDF 저장 / 인쇄'}</span>
             </button>
           </div>
         </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           <div className="lg:col-span-5 bg-[#fbfdfb] rounded-2xl border border-[#d7e2d8] p-4 flex flex-col justify-between gap-2.5">
             <div className="flex items-center justify-between">
@@ -528,8 +591,8 @@ export default function ResumeBuilderPage() {
 
           <div className="lg:col-span-4 bg-[#f2f8f3] rounded-2xl border border-dashed border-[#86c297] p-4 flex flex-col justify-between gap-2.5">
             <div>
-              <p className="text-xs font-black text-[#162419]">기존 이력서 불러오기</p>
-              <p className="text-[11px] text-[#546657] mt-0.5">PDF · 한글 · 엑셀 · 워드 자동 추출</p>
+              <p className="text-xs font-black text-[#162419]">이력서 및 기업 양식 첨부</p>
+              <p className="text-[11px] text-[#546657] mt-0.5">내 이력서 자동 추출 · 기업 전용 양식(모든 확장자) 적용</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -543,13 +606,28 @@ export default function ResumeBuilderPage() {
               </button>
               <button
                 type="button"
-                onClick={handleOpenSavedModal}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-[#e3f0e5] text-[#162419] border border-[#d7e2d8] rounded-xl text-xs font-extrabold transition cursor-pointer"
+                onClick={() => customTemplateInputRef.current?.click()}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#2f6f44] hover:bg-[#245735] text-white rounded-xl text-xs font-extrabold transition cursor-pointer"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-[#2f6f44]" />
-                <span>내 이력서 {user ? `(${savedList.length})` : ''}</span>
+                <Building2 className="w-3.5 h-3.5" />
+                <span>기업 이력서 양식 첨부</span>
               </button>
             </div>
+
+            {customTemplateFile && (
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white rounded-lg border border-[#b5d9be] text-[11px]">
+                <span className="font-bold text-[#2f6f44] truncate">
+                  적용 양식: {customTemplateFile.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRemoveCustomTemplate}
+                  className="text-rose-500 hover:underline font-extrabold shrink-0 cursor-pointer"
+                >
+                  해제 ✕
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-3 bg-[#fbfdfb] rounded-2xl border border-[#d7e2d8] p-4 flex flex-col justify-between gap-2.5">
@@ -753,7 +831,7 @@ export default function ResumeBuilderPage() {
           <section className="bg-[#fbfdfb] rounded-3xl border border-[#d7e2d8] overflow-hidden">
             <div
               onClick={() => toggleSection('careers')}
-              className="px-6 py-4 flex items-center justify-between hover:bg-[#f2f6f2]/60 transition cursor-pointer"
+              className="px-6 py-4 flex items-center justify-between hover:bg-[#f2f6f2]/60 transition cursor-pointer select-none"
             >
               <div className="flex items-center gap-2">
                 <Briefcase className="w-4 h-4 text-[#2f6f44]" />
@@ -762,18 +840,28 @@ export default function ResumeBuilderPage() {
                   {form.careers.filter((c) => c.company).length}건
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     addArrayItem('careers', { company: '', role: '', period: '', duties: '' });
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#2f6f44] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#2f6f44] hover:underline cursor-pointer px-2 py-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> 경력 추가
                 </button>
-                {openSections.careers ? <ChevronUp className="w-4 h-4 text-[#546657]" /> : <ChevronDown className="w-4 h-4 text-[#546657]" />}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSection('careers');
+                  }}
+                  className="p-1.5 rounded-lg hover:bg-[#e3f0e5] text-[#546657] cursor-pointer"
+                  aria-label="펼치기/접기"
+                >
+                  {openSections.careers ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -907,7 +995,6 @@ export default function ResumeBuilderPage() {
               </div>
             )}
           </section>
-
           <section className="bg-[#fbfdfb] rounded-3xl border border-[#d7e2d8] overflow-hidden text-xs">
             <button
               type="button"
@@ -947,6 +1034,7 @@ export default function ResumeBuilderPage() {
               </div>
             )}
           </section>
+
           <section className="bg-[#fbfdfb] rounded-3xl border border-[#d7e2d8] overflow-hidden text-xs">
             <div
               onClick={() => toggleSection('programSkills')}
@@ -1054,18 +1142,20 @@ export default function ResumeBuilderPage() {
                       <div
                         key={i}
                         onClick={() => !isApplied && handleApplyImprovement(imp, i)}
-                        className={`p-3 rounded-xl border transition space-y-1 ${
-                          isApplied
+                        className={
+                          'p-3 rounded-xl border transition space-y-1 ' +
+                          (isApplied
                             ? 'bg-[#2f6f44]/30 border-[#86c297]/50 opacity-80'
-                            : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-[#86c297] cursor-pointer'
-                        }`}
+                            : 'bg-black/30 hover:bg-black/50 border-white/10 hover:border-[#86c297] cursor-pointer')
+                        }
                       >
                         <div className="flex justify-between items-center gap-2">
                           <span className="font-extrabold text-white">{imp.title}</span>
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ${
-                              isApplied ? 'bg-[#86c297] text-[#162419]' : 'bg-[#2f6f44] text-white'
-                            }`}
+                            className={
+                              'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ' +
+                              (isApplied ? 'bg-[#86c297] text-[#162419]' : 'bg-[#2f6f44] text-white')
+                            }
                           >
                             <span>{isApplied ? '반영 완료 ✓' : '클릭하여 반영'}</span>
                             {!isApplied && <ArrowUpRight className="w-3 h-3" />}
@@ -1079,207 +1169,227 @@ export default function ResumeBuilderPage() {
               </div>
             </div>
           )}
-          <div id="resume-a4-sheet" className="bg-white rounded-2xl border border-[#d7e2d8] p-6 sm:p-8 shadow-sm text-[#141517] space-y-4 print:border-0 print:shadow-none print:p-0">
-            <div className="text-center border-b-2 border-[#141517] pb-2.5">
-              <h1 className="text-2xl font-black tracking-[0.35em]">이 력 서</h1>
-              <p className="text-xs font-bold text-[#2f6f44] mt-1">
-                지원 업체 및 분야 : {[form.profile.targetCompany, form.profile.targetRole].filter(Boolean).join(' / ') || '-'}
-              </p>
-            </div>
-
-            <div className="flex border border-stone-400 text-[11px]">
-              <div className="w-24 h-32 border-r border-stone-400 bg-stone-50 flex items-center justify-center shrink-0 overflow-hidden">
-                {form.profile.photo ? (
-                  <img src={form.profile.photo} alt="증명사진" className="w-full h-full object-cover object-top" />
-                ) : (
-                  <span className="text-[10px] text-stone-400 font-bold text-center">증명사진<br />(3×4)</span>
-                )}
+          {customTemplateFile ? (
+            isConvertingTemplate ? (
+              <div className="bg-white rounded-2xl border border-[#b5d9be] h-[600px] flex flex-col items-center justify-center gap-3 text-xs text-[#546657]">
+                <Loader2 className="w-8 h-8 animate-spin text-[#2f6f44]" />
+                <p className="font-extrabold text-[#162419]">기업 이력서 양식 구조를 분석하고 내 정보를 채우는 중입니다...</p>
               </div>
-              <table className="flex-1 border-collapse table-fixed">
-                <tbody>
-                  <tr className="border-b border-stone-300">
-                    <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 w-[16%] text-left whitespace-nowrap">이 름</th>
-                    <td className="p-2 border-r border-stone-300 w-[26%] font-extrabold whitespace-nowrap">{form.profile.name || '-'}</td>
-                    <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 w-[18%] text-left whitespace-nowrap">생년월일</th>
-                    <td className="p-2 w-[40%] whitespace-nowrap">
-                      {form.profile.birth || '-'} {computedAge && <span className="text-[10px] text-stone-500">({computedAge})</span>}
-                    </td>
-                  </tr>
-                  <tr className="border-b border-stone-300">
-                    <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">휴대폰</th>
-                    <td className="p-2 border-r border-stone-300 whitespace-nowrap">{form.profile.phone || '-'}</td>
-                    <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">E-mail</th>
-                    <td className="p-2 text-[10.5px] whitespace-nowrap overflow-hidden text-ellipsis">{form.profile.email || '-'}</td>
-                  </tr>
-                  <tr>
-                    <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">주 소</th>
-                    <td colSpan={3} className="p-2">{form.profile.address || '-'}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            ) : (
+              <CustomTemplateSheet
+                schema={customSchema}
+                setSchema={setCustomSchema}
+                fileName={customTemplateFile.name}
+                photo={form.profile.photo}
+                fontScale={customFontScale}
+                setFontScale={setCustomFontScale}
+                onReset={handleRemoveCustomTemplate}
+              />
+            )
+          ) : (
 
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 학력사항</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
-                <thead>
-                  <tr className="bg-stone-100">
-                    <th className="border border-stone-300 p-1.5 w-[32%] whitespace-nowrap">재학기간</th>
-                    <th className="border border-stone-300 p-1.5 w-[26%] whitespace-nowrap">학교명</th>
-                    <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">전공</th>
-                    <th className="border border-stone-300 p-1.5 w-[14%] whitespace-nowrap">졸업구분</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.educations.map((e, i) => (
-                    <tr key={i}>
-                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">
-                        {e.period || '-'} <span className="text-[10px] text-stone-500">{calcDurationText(e.period)}</span>
+            <div id="resume-a4-sheet" className="bg-white rounded-2xl border border-[#d7e2d8] p-6 sm:p-8 shadow-sm text-[#141517] space-y-4 print:border-0 print:shadow-none print:p-0">
+              <div className="text-center border-b-2 border-[#141517] pb-2.5">
+                <h1 className="text-2xl font-black tracking-[0.35em]">이 력 서</h1>
+                <p className="text-xs font-bold text-[#2f6f44] mt-1">
+                  지원 업체 및 분야 : {[form.profile.targetCompany, form.profile.targetRole].filter(Boolean).join(' / ') || '-'}
+                </p>
+              </div>
+
+              <div className="flex border border-stone-400 text-[11px]">
+                <div className="w-24 h-32 border-r border-stone-400 bg-stone-50 flex items-center justify-center shrink-0 overflow-hidden">
+                  {form.profile.photo ? (
+                    <img src={form.profile.photo} alt="증명사진" className="w-full h-full object-cover object-top" />
+                  ) : (
+                    <span className="text-[10px] text-stone-400 font-bold text-center">증명사진<br />(3×4)</span>
+                  )}
+                </div>
+                <table className="flex-1 border-collapse table-fixed">
+                  <tbody>
+                    <tr className="border-b border-stone-300">
+                      <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 w-[16%] text-left whitespace-nowrap">이 름</th>
+                      <td className="p-2 border-r border-stone-300 w-[26%] font-extrabold whitespace-nowrap">{form.profile.name || '-'}</td>
+                      <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 w-[18%] text-left whitespace-nowrap">생년월일</th>
+                      <td className="p-2 w-[40%] whitespace-nowrap">
+                        {form.profile.birth || '-'} {computedAge && <span className="text-[10px] text-stone-500">({computedAge})</span>}
                       </td>
-                      <td className="border border-stone-300 p-1.5 font-bold whitespace-nowrap">{e.school || '-'}</td>
-                      <td className="border border-stone-300 p-1.5">{e.major || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{e.status}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 경력사항</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px]">
-                <thead>
-                  <tr className="bg-stone-100 text-center">
-                    <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">근무기간</th>
-                    <th className="border border-stone-300 p-1.5 w-[22%] whitespace-nowrap">회사명</th>
-                    <th className="border border-stone-300 p-1.5 w-[14%] whitespace-nowrap">직위</th>
-                    <th className="border border-stone-300 p-1.5 w-[36%] whitespace-nowrap">담당 업무</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.careers.map((c, i) => (
-                    <tr key={i}>
-                      <td className="border border-stone-300 p-1.5 text-center whitespace-nowrap">
-                        {c.period || '-'} <span className="block text-[10px] text-stone-500">{calcDurationText(c.period)}</span>
-                      </td>
-                      <td className="border border-stone-300 p-1.5 text-center font-bold">{c.company || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 text-center whitespace-nowrap">{c.role || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 whitespace-pre-line">{c.duties || '-'}</td>
+                    <tr className="border-b border-stone-300">
+                      <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">휴대폰</th>
+                      <td className="p-2 border-r border-stone-300 whitespace-nowrap">{form.profile.phone || '-'}</td>
+                      <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">E-mail</th>
+                      <td className="p-2 text-[10.5px] whitespace-nowrap overflow-hidden text-ellipsis">{form.profile.email || '-'}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 대외 활동 및 교육사항</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
-                <thead>
-                  <tr className="bg-stone-100">
-                    <th className="border border-stone-300 p-1.5 w-[26%] whitespace-nowrap">교육기간</th>
-                    <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">교육명</th>
-                    <th className="border border-stone-300 p-1.5 w-[30%] whitespace-nowrap">교육내용</th>
-                    <th className="border border-stone-300 p-1.5 w-[20%] whitespace-nowrap">교육기관</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.activities.map((a, i) => (
-                    <tr key={i}>
-                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{a.period || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 font-bold">{a.title || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 text-left">{a.content || '-'}</td>
-                      <td className="border border-stone-300 p-1.5">{a.org || '-'}</td>
+                    <tr>
+                      <th className="bg-stone-100 p-2 font-bold border-r border-stone-300 text-left whitespace-nowrap">주 소</th>
+                      <td colSpan={3} className="p-2">{form.profile.address || '-'}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 자격증 및 수상경력</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
-                <thead>
-                  <tr className="bg-stone-100">
-                    <th className="border border-stone-300 p-1.5 w-[30%] whitespace-nowrap">자격증명</th>
-                    <th className="border border-stone-300 p-1.5 w-[22%] whitespace-nowrap">취득일</th>
-                    <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">자격증 번호</th>
-                    <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">발행기관</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.certificates.map((cert, i) => (
-                    <tr key={i}>
-                      <td className="border border-stone-300 p-1.5 font-bold">{cert.name || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{cert.date || '-'}</td>
-                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{cert.number || '-'}</td>
-                      <td className="border border-stone-300 p-1.5">{cert.issuer || '-'}</td>
+                  </tbody>
+                </table>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 학력사항</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
+                  <thead>
+                    <tr className="bg-stone-100">
+                      <th className="border border-stone-300 p-1.5 w-[32%] whitespace-nowrap">재학기간</th>
+                      <th className="border border-stone-300 p-1.5 w-[26%] whitespace-nowrap">학교명</th>
+                      <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">전공</th>
+                      <th className="border border-stone-300 p-1.5 w-[14%] whitespace-nowrap">졸업구분</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 병역사항</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
-                <thead>
-                  <tr className="bg-stone-100">
-                    <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">복무기간</th>
-                    <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">군별</th>
-                    <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">병종</th>
-                    <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">계급</th>
-                    <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">전역유무</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.period || '-'}</td>
-                    <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.branch || '-'}</td>
-                    <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.specialty || '-'}</td>
-                    <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.rank || '-'}</td>
-                    <td className="border border-stone-300 p-1.5 font-bold whitespace-nowrap">{form.military.status || '-'}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-black text-[#141517]">■ 프로그램 활용 능력</h3>
-              <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
-                <thead>
-                  <tr className="bg-stone-100">
-                    <th className="border border-stone-300 p-1.5 w-[35%] whitespace-nowrap">프로그램명</th>
-                    <th className="border border-stone-300 p-1.5 w-[15%] whitespace-nowrap">수준</th>
-                    <th className="border border-stone-300 p-1.5 w-[35%] whitespace-nowrap">프로그램명</th>
-                    <th className="border border-stone-300 p-1.5 w-[15%] whitespace-nowrap">수준</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Array.from({ length: Math.ceil(form.programSkills.length / 2) }).map((_, rowIdx) => {
-                    const left = form.programSkills[rowIdx * 2];
-                    const right = form.programSkills[rowIdx * 2 + 1];
-                    return (
-                      <tr key={rowIdx}>
-                        <td className="border border-stone-300 p-1.5 font-bold">{left?.name || '-'}</td>
-                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{left?.name ? left.level : '-'}</td>
-                        <td className="border border-stone-300 p-1.5 font-bold">{right?.name || '-'}</td>
-                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{right?.name ? right.level : '-'}</td>
+                  </thead>
+                  <tbody>
+                    {form.educations.map((e, i) => (
+                      <tr key={i}>
+                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">
+                          {e.period || '-'} <span className="text-[10px] text-stone-500">{calcDurationText(e.period)}</span>
+                        </td>
+                        <td className="border border-stone-300 p-1.5 font-bold whitespace-nowrap">{e.school || '-'}</td>
+                        <td className="border border-stone-300 p-1.5">{e.major || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{e.status}</td>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {form.summary && (
-              <div className="border border-stone-400 p-2.5 text-[11px]">
-                <p className="font-bold text-[#2f6f44] mb-0.5">[핵심 역량 요약]</p>
-                <p className="whitespace-pre-line leading-relaxed text-stone-700">{form.summary}</p>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            )}
 
-            <div className="pt-2 text-center text-xs space-y-1">
-              <p className="font-bold">위의 기재사항은 사실과 다름이 없음을 확인합니다.</p>
-              <p className="font-black">작성자 : {form.profile.name || '홍길동'} (인)</p>
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 경력사항</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px]">
+                  <thead>
+                    <tr className="bg-stone-100 text-center">
+                      <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">근무기간</th>
+                      <th className="border border-stone-300 p-1.5 w-[22%] whitespace-nowrap">회사명</th>
+                      <th className="border border-stone-300 p-1.5 w-[14%] whitespace-nowrap">직위</th>
+                      <th className="border border-stone-300 p-1.5 w-[36%] whitespace-nowrap">담당 업무</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {form.careers.map((c, i) => (
+                      <tr key={i}>
+                        <td className="border border-stone-300 p-1.5 text-center whitespace-nowrap">
+                          {c.period || '-'} <span className="block text-[10px] text-stone-500">{calcDurationText(c.period)}</span>
+                        </td>
+                        <td className="border border-stone-300 p-1.5 text-center font-bold">{c.company || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 text-center whitespace-nowrap">{c.role || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 whitespace-pre-line">{c.duties || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 대외 활동 및 교육사항</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
+                  <thead>
+                    <tr className="bg-stone-100">
+                      <th className="border border-stone-300 p-1.5 w-[26%] whitespace-nowrap">교육기간</th>
+                      <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">교육명</th>
+                      <th className="border border-stone-300 p-1.5 w-[30%] whitespace-nowrap">교육내용</th>
+                      <th className="border border-stone-300 p-1.5 w-[20%] whitespace-nowrap">교육기관</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {form.activities.map((a, i) => (
+                      <tr key={i}>
+                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{a.period || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 font-bold">{a.title || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 text-left">{a.content || '-'}</td>
+                        <td className="border border-stone-300 p-1.5">{a.org || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 자격증 및 수상경력</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
+                  <thead>
+                    <tr className="bg-stone-100">
+                      <th className="border border-stone-300 p-1.5 w-[30%] whitespace-nowrap">자격증명</th>
+                      <th className="border border-stone-300 p-1.5 w-[22%] whitespace-nowrap">취득일</th>
+                      <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">자격증 번호</th>
+                      <th className="border border-stone-300 p-1.5 w-[24%] whitespace-nowrap">발행기관</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {form.certificates.map((cert, i) => (
+                      <tr key={i}>
+                        <td className="border border-stone-300 p-1.5 font-bold">{cert.name || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{cert.date || '-'}</td>
+                        <td className="border border-stone-300 p-1.5 whitespace-nowrap">{cert.number || '-'}</td>
+                        <td className="border border-stone-300 p-1.5">{cert.issuer || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 병역사항</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
+                  <thead>
+                    <tr className="bg-stone-100">
+                      <th className="border border-stone-300 p-1.5 w-[28%] whitespace-nowrap">복무기간</th>
+                      <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">군별</th>
+                      <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">병종</th>
+                      <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">계급</th>
+                      <th className="border border-stone-300 p-1.5 w-[18%] whitespace-nowrap">전역유무</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.period || '-'}</td>
+                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.branch || '-'}</td>
+                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.specialty || '-'}</td>
+                      <td className="border border-stone-300 p-1.5 whitespace-nowrap">{form.military.rank || '-'}</td>
+                      <td className="border border-stone-300 p-1.5 font-bold whitespace-nowrap">{form.military.status || '-'}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-xs font-black text-[#141517]">■ 프로그램 활용 능력</h3>
+                <table className="w-full border-collapse border border-stone-400 text-[11px] text-center">
+                  <thead>
+                    <tr className="bg-stone-100">
+                      <th className="border border-stone-300 p-1.5 w-[35%] whitespace-nowrap">프로그램명</th>
+                      <th className="border border-stone-300 p-1.5 w-[15%] whitespace-nowrap">수준</th>
+                      <th className="border border-stone-300 p-1.5 w-[35%] whitespace-nowrap">프로그램명</th>
+                      <th className="border border-stone-300 p-1.5 w-[15%] whitespace-nowrap">수준</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: Math.ceil(form.programSkills.length / 2) }).map((_, rowIdx) => {
+                      const left = form.programSkills[rowIdx * 2];
+                      const right = form.programSkills[rowIdx * 2 + 1];
+                      return (
+                        <tr key={rowIdx}>
+                          <td className="border border-stone-300 p-1.5 font-bold">{left?.name || '-'}</td>
+                          <td className="border border-stone-300 p-1.5 whitespace-nowrap">{left?.name ? left.level : '-'}</td>
+                          <td className="border border-stone-300 p-1.5 font-bold">{right?.name || '-'}</td>
+                          <td className="border border-stone-300 p-1.5 whitespace-nowrap">{right?.name ? right.level : '-'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {form.summary && (
+                <div className="border border-stone-400 p-2.5 text-[11px]">
+                  <p className="font-bold text-[#2f6f44] mb-0.5">[핵심 역량 요약]</p>
+                  <p className="whitespace-pre-line leading-relaxed text-stone-700">{form.summary}</p>
+                </div>
+              )}
+
+              <div className="pt-2 text-center text-xs space-y-1">
+                <p className="font-bold">위의 기재사항은 사실과 다름이 없음을 확인합니다.</p>
+                <p className="font-black">작성자 : {form.profile.name || '홍길동'} (인)</p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -1325,3 +1435,9 @@ export default function ResumeBuilderPage() {
     </div>
   );
 }
+
+
+
+
+
+

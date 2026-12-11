@@ -3,6 +3,8 @@ from fastapi import APIRouter, HTTPException
 from app.schemas import (
     AnalysisRequest,
     AnalysisResponse,
+    CoverLetterAnalysisResult,
+    CoverLetterAnalyzeRequest,
     MatchingAnalysisResult,
     MatchingAnalyzeRequest,
 )
@@ -39,6 +41,22 @@ async def analyze_matching(payload: MatchingAnalyzeRequest) -> MatchingAnalysisR
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Matching analysis failed: {exc}") from exc
+
+
+@router.post("/cover-letter", response_model=CoverLetterAnalysisResult)
+def analyze_cover_letter(
+    payload: CoverLetterAnalyzeRequest,
+) -> CoverLetterAnalysisResult:
+    try:
+        return matching_service.analyze_cover_letter(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Cover letter analysis failed: {exc}"
+        ) from exc
+
+
 def _analysis_response(record: dict) -> AnalysisResponse:
     fields = AnalysisResponse.model_fields
     return AnalysisResponse.model_validate({key: record[key] for key in fields if key in record})

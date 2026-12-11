@@ -14,8 +14,8 @@ const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const ResumeBuilderPage = lazy(() => import('./pages/ResumeBuilderPage.jsx'));
 const CoverLetterPage = lazy(() => import('./pages/CoverLetterPage.jsx'));
 const AnalyzePage = lazy(() => import('./pages/AnalyzePage.jsx'));
-const ReportPage = lazy(() => import('./pages/ReportPage.jsx'));
-const ResumeFeedbackPage = lazy(() => import('./pages/ResumeFeedbackPage.jsx'));
+const ReportPage = lazy(() => import('./components/ReportPage.jsx'));
+const FeedbackPage = lazy(() => import('./pages/FeedbackPage.jsx'));
 const InterviewPage = lazy(() => import('./pages/InterviewPage.jsx'));
 const InterviewQuestionsPage = lazy(() => import('./pages/InterviewQuestionsPage.jsx'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage.jsx'));
@@ -41,8 +41,8 @@ function NavLayout({ children, toast, user, onOpenLogin, onLogout }) {
     { path: '/resume-builder', label: '1. 이력서 작성', icon: FileText },
     { path: '/cover-letter', label: '2. 자소서 작성', icon: PenTool },
     { path: '/analyze', label: '3. 기업 분석', icon: Compass },
-    { path: '/interview', label: '4. 모의면접', icon: MessageSquareHeart },
-    { path: '/resume-feedback', label: '5. AI 코칭', icon: FileText },
+    { path: '/interview', label: '4. 모의 면접', icon: MessageSquareHeart },
+    { path: '/feedback', label: '5. AI 코칭', icon: FileText },
   ];
 
   const handleConfirmLogout = () => {
@@ -239,7 +239,7 @@ function AppContent() {
             <Route path="/resume-builder" element={<ResumeBuilderPage />} />
             <Route path="/cover-letter" element={<CoverLetterPage />} />
             <Route path="/analyze" element={<AnalyzePage />} />
-            <Route path="/resume-feedback" element={<ResumeFeedbackPage user={user} authLoading={authLoading} onLogin={() => setIsLoginOpen(true)} />} />
+            <Route path="/feedback" element={<FeedbackPage user={user} authLoading={authLoading} onLogin={() => setIsLoginOpen(true)} />} />
             <Route path="/report/:id" element={<ReportPage />} />
             <Route path="/interview" element={<InterviewPage user={user} onLogin={() => setIsLoginOpen(true)} />} />
             <Route path="/interview/questions" element={<InterviewQuestionsPage />} />

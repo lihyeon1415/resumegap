@@ -193,8 +193,38 @@ async def _fetch_reader_text(url: str) -> str:
         return ""
 
 
+def _has_job_detail_sections(text: str) -> bool:
+    detail_headings = re.compile(
+        r"주요\s*업무|담당\s*업무|직무\s*내용|자격\s*요건|지원\s*자격|필수\s*요건|"
+        r"우대\s*(?:사항|조건)|필수\s*역량|기술\s*스택|이런\s*(?:업무|분|기술)|"
+        r"responsibilities|qualifications|requirements|"
+        r"required\s+(?:skills?|qualifications?)|preferred\s+(?:skills?|qualifications?)",
+        re.IGNORECASE,
+    )
+    return bool(detail_headings.search(text))
+
+
+def _has_sufficient_job_posting_details(
+    text: str, structured_posting: dict[str, object] | None
+) -> bool:
+    if structured_posting:
+        structured_details = "\n".join(
+            _jsonld_text(structured_posting.get(key))
+            for key in ("description", "responsibilities", "qualifications")
+        )
+        return (
+            bool(structured_posting.get("skills"))
+            or _has_job_detail_sections(structured_details)
+            or len(structured_details) >= 1_000
+        )
+    return (
+        _has_job_detail_sections(text)
+        or len(text) >= 1_000
+    )
+
+
 async def _fetch_job_page_with_fallback(url: str) -> tuple[str, str]:
-    """Prefer a free local fetch; use the Reader service only as a fallback."""
+    """Use Reader when direct fetching exposes metadata but not the job details."""
     direct_error: HTTPException | None = None
     try:
         source_host = (urlparse(url).hostname or "").lower()
@@ -203,9 +233,15 @@ async def _fetch_job_page_with_fallback(url: str) -> tuple[str, str]:
         else:
             html, final_url = await _fetch_public_job_page(url)
         _, _, description = _extract_job_page_fields(html)
-        if len(description) >= 80:
+        structured_posting = _find_jobposting_jsonld(html)
+        if len(description) >= 80 and _has_sufficient_job_posting_details(
+            description, structured_posting
+        ):
             return html, final_url
-        direct_error = HTTPException(status_code=422, detail="공고 본문을 충분히 읽지 못했습니다.")
+        direct_error = HTTPException(
+            status_code=422,
+            detail="공고 본문에서 상세한 업무 또는 자격요건을 읽지 못했습니다.",
+        )
     except HTTPException as exc:
         direct_error = exc
 
@@ -421,10 +457,17 @@ def _clean_text(text: str, max_len: int) -> str:
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     # 2. Remove full URLs
     text = re.sub(r"https?://\S+", "", text)
-    # 3. Remove parenthesized domain citations like (jobs-trend.com) or (www.jobkorea.co.kr)
-    text = re.sub(r"\(\s*(?:www\.)?[a-zA-Z0-9-]+\.(?:com|co\.kr|kr|net|org|io|ai)\s*\)", "", text)
-    # 4. Remove standalone domain names like jobs-trend.com
-    text = re.sub(r"\b(?:www\.)?[a-zA-Z0-9-]+\.(?:com|co\.kr|kr|net|org|io|ai)\b", "", text)
+    # 3. Remove parenthesized domain citations, including mobile subdomains.
+    domain_pattern = r"(?:[a-zA-Z0-9-]+\.)+(?:com|co\.kr|kr|net|org|io|ai)"
+    text = re.sub(
+        rf"\(\s*(?:출처\s*[:：]\s*)?{domain_pattern}(?:\s*[,;|]\s*[^)]*)?\s*\)",
+        "",
+        text,
+        flags=re.I,
+    )
+    # 4. Remove standalone domain names, including mobile subdomains.
+    text = re.sub(rf"\b{domain_pattern}\b", "", text, flags=re.I)
+    text = re.sub(r"\(\s*(?:m|mobile)\.\s*\)", "", text, flags=re.I)
     # 5. Clean leftover empty parentheses or trailing punctuation
     text = re.sub(r"\(\s*\)", "", text)
     text = " ".join(text.split()).strip(" .")
@@ -496,12 +539,43 @@ class ParsedJobPosting(BaseModel):
     hiring_frequency: str = Field(default="자료 없음", max_length=300, description="원문에 명시된 채용 동향")
     recent_news: list[str] = Field(default_factory=list, max_length=2, description="원문에 명시된 기업 소식")
     job_field: str = Field(default="공고 미기재", description="모집 분야")
-    location: str = Field(default="공고 미기재", description="근무 지역")
+    location: str = Field(
+        default="공고 미기재",
+        description="일반적인 근무 지역을 시/군/구 단위까지만 기재. 도로명, 번지, 건물명, 층·호수, 우편번호 등 상세 주소는 제외",
+    )
     required_experience: str = Field(default="공고 미기재", description="필요 경력")
     required_certifications: list[str] = Field(default_factory=list, max_length=10, description="자격증")
-    required_skills: list[str] = Field(default_factory=list, max_length=20, description="필수 기술")
-    required_qualifications: list[str] = Field(default_factory=list, max_length=15, description="필수 자격요건")
-    preferred_qualifications: list[str] = Field(default_factory=list, max_length=15, description="우대사항")
+    job_field_confirmed: bool = Field(
+        default=False,
+        description="공고 제목이나 주요 업무에서 모집 분야가 직접적이고 명확하게 드러나면 true",
+    )
+    location_confirmed: bool = Field(
+        default=False,
+        description="실제 공고에서 시/군/구 단위의 근무 지역을 확인할 수 있으면 true",
+    )
+    required_experience_confirmed: bool = Field(
+        default=False,
+        description="실제 공고에 경력 조건이 명확히 제시되면 true",
+    )
+    required_certifications_confirmed: bool = Field(
+        default=False,
+        description="실제 공고에서 필수 자격증이 하나 이상 명시되면 true",
+    )
+    required_skills: list[str] = Field(
+        default_factory=list,
+        max_length=20,
+        description="자격요건과 업무에 명시된 필수 기술·언어·프레임워크·도구. 경력이나 학력 조건만으로 기술을 추측하지 않음",
+    )
+    required_qualifications: list[str] = Field(
+        default_factory=list,
+        max_length=15,
+        description="필수 경력·학력·자격증·근무조건 등 기술 스택이 아닌 자격요건",
+    )
+    preferred_qualifications: list[str] = Field(
+        default_factory=list,
+        max_length=15,
+        description="우대사항에 명시된 기술과 경험. 우대사항이 비어 있으면 빈 목록",
+    )
     description: str = Field(default="", max_length=2500, description="주요 업무 요약")
     official_benefits: str = Field(default="공고 원문 미기재", max_length=500, description="공고에 명시된 복지")
 
@@ -564,7 +638,109 @@ def _jsonld_list(value: object, limit: int = 20) -> list[str]:
     return result
 
 
-def _posting_from_jsonld(raw: dict[str, object]) -> ParsedJobPosting | None:
+_LOCATION_REGIONS = {
+    "서울특별시": ("서울", True),
+    "서울시": ("서울", True),
+    "서울": ("서울", True),
+    "부산광역시": ("부산", True),
+    "부산시": ("부산", True),
+    "부산": ("부산", True),
+    "대구광역시": ("대구", True),
+    "대구시": ("대구", True),
+    "대구": ("대구", True),
+    "인천광역시": ("인천", True),
+    "인천시": ("인천", True),
+    "인천": ("인천", True),
+    "광주광역시": ("광주", True),
+    "광주시": ("광주", True),
+    "광주": ("광주", True),
+    "대전광역시": ("대전", True),
+    "대전시": ("대전", True),
+    "대전": ("대전", True),
+    "울산광역시": ("울산", True),
+    "울산시": ("울산", True),
+    "울산": ("울산", True),
+    "세종특별자치시": ("세종", True),
+    "세종시": ("세종", True),
+    "세종": ("세종", True),
+    "경기도": ("경기", False),
+    "경기": ("경기", False),
+    "강원특별자치도": ("강원", False),
+    "강원도": ("강원", False),
+    "강원": ("강원", False),
+    "충청북도": ("충북", False),
+    "충북": ("충북", False),
+    "충청남도": ("충남", False),
+    "충남": ("충남", False),
+    "전북특별자치도": ("전북", False),
+    "전라북도": ("전북", False),
+    "전북": ("전북", False),
+    "전라남도": ("전남", False),
+    "전남": ("전남", False),
+    "경상북도": ("경북", False),
+    "경북": ("경북", False),
+    "경상남도": ("경남", False),
+    "경남": ("경남", False),
+    "제주특별자치도": ("제주", True),
+    "제주도": ("제주", True),
+    "제주": ("제주", True),
+}
+_LOCATION_REGION_PATTERN = re.compile(
+    r"(?<![가-힣])("
+    + "|".join(re.escape(region) for region in sorted(_LOCATION_REGIONS, key=len, reverse=True))
+    + r")(?![가-힣])"
+)
+_LOCATION_AREA_PATTERN = re.compile(r"(?<![가-힣0-9])([가-힣0-9]+(?:시|군|구))(?![가-힣])")
+
+
+def _generalize_location(value: str) -> str:
+    text = " ".join(value.split()).strip()
+    if not text:
+        return ""
+    if re.fullmatch(r"(?:전국|재택|원격|하이브리드|remote|hybrid|nationwide)", text, re.IGNORECASE):
+        return text
+
+    locations: list[str] = []
+    for candidate in re.split(r"\s*[,;|/·]\s*", text):
+        region_match = _LOCATION_REGION_PATTERN.search(candidate)
+        if region_match:
+            region = _LOCATION_REGIONS[region_match.group(1)]
+            areas = _LOCATION_AREA_PATTERN.findall(candidate[region_match.end():])
+            location = " ".join((region[0], *areas[:1 if region[1] else 2]))
+        else:
+            areas = _LOCATION_AREA_PATTERN.findall(candidate)
+            if not areas:
+                continue
+            location = " ".join(areas[:2] if areas[0].endswith("시") and len(areas) > 1 else areas[:1])
+        if location and location not in locations:
+            locations.append(location)
+    return ", ".join(locations)[:150]
+
+
+def _jsonld_location_text(value: object) -> str:
+    locations = value if isinstance(value, list) else [value]
+    extracted: list[str] = []
+    for item in locations:
+        address = item.get("address") if isinstance(item, dict) else item
+        if address is None:
+            address = item
+        if isinstance(address, dict):
+            region = _jsonld_text(address.get("addressRegion"))
+            locality = _jsonld_text(address.get("addressLocality"))
+            location = " ".join(part for part in (region, locality) if part)
+            if not location:
+                location = _jsonld_text(address)
+        else:
+            location = _jsonld_text(address)
+        if location:
+            extracted.append(location)
+    return ", ".join(extracted)
+
+
+def _posting_from_jsonld(raw: dict[str, object] | None) -> ParsedJobPosting | None:
+    if raw is None:
+        return None
+
     organization = raw.get("hiringOrganization")
     company = _jsonld_text(organization)
     if isinstance(organization, dict):
@@ -582,20 +758,25 @@ def _posting_from_jsonld(raw: dict[str, object]) -> ParsedJobPosting | None:
     required = [item for item in qualifications if item not in preferred][:15]
     skills = _jsonld_list(raw.get("skills"), limit=20)
 
-    location_value = raw.get("jobLocation")
-    location = ""
-    if isinstance(location_value, list):
-        location = ", ".join(filter(None, (_jsonld_text(item.get("address") if isinstance(item, dict) else item) for item in location_value)))
-    elif isinstance(location_value, dict):
-        location = _jsonld_text(location_value.get("address")) or _jsonld_text(location_value)
-    else:
-        location = _jsonld_text(location_value)
+    location = _generalize_location(_jsonld_location_text(raw.get("jobLocation")))
 
     organization_profile = _jsonld_text(organization.get("description")) if isinstance(organization, dict) else ""
     salary = _jsonld_text(raw.get("baseSalary"))
     benefits = _jsonld_text(raw.get("jobBenefits"))
-    has_qualification_context = bool(skills or required or preferred or re.search(r"지원\s*자격|자격\s*요건|우대\s*사항|필수\s*요건", description, re.I))
-    if not company or not _jsonld_text(raw.get("title")) or len(description) < 80 or not has_qualification_context:
+    job_field = _jsonld_text(raw.get("occupationalCategory"))[:150]
+    required_experience = _jsonld_text(raw.get("experienceRequirements"))[:150]
+    required_certifications = [
+        item
+        for item in required
+        if re.search(r"자격증|면허|certification|license", item, re.I)
+    ]
+    if (
+        not company
+        or not _jsonld_text(raw.get("title"))
+        or len(description) < 80
+        or not qualifications
+        or not skills
+    ):
         return None
 
     return ParsedJobPosting(
@@ -603,15 +784,20 @@ def _posting_from_jsonld(raw: dict[str, object]) -> ParsedJobPosting | None:
         title=_jsonld_text(raw.get("title"))[:150],
         company_profile=organization_profile[:300] or "자료 없음",
         salary_and_bonus=salary[:300] or "자료 없음",
-        location=location[:150] or "공고 미기재",
-        required_experience=_jsonld_text(raw.get("experienceRequirements"))[:150] or "공고 미기재",
+        location=location or "공고 미기재",
+        required_experience=required_experience or "공고 미기재",
         required_skills=skills,
+        required_certifications=required_certifications,
+        job_field_confirmed=bool(job_field),
+        location_confirmed=bool(location),
+        required_experience_confirmed=bool(required_experience),
+        required_certifications_confirmed=bool(required_certifications),
         required_qualifications=required,
         preferred_qualifications=preferred,
         description=description,
         official_benefits=benefits[:500] or "공고 원문 미기재",
         external_benefits=benefits[:300] or "자료 없음",
-        job_field=_jsonld_text(raw.get("occupationalCategory"))[:150] or "공고 미기재",
+        job_field=job_field or "공고 미기재",
     )
 
 
@@ -640,11 +826,11 @@ class ParsedJobAnalysis(BaseModel):
     title: str = Field(max_length=150, description="모집 직무명만 간결하게 기재")
     job_field: str = Field(
         default="공고 미기재",
-        description="모집 분야 또는 부서/직군 (예: 백엔드 개발, AI 엔지니어링, 플랫폼 개발 등)",
+        description="모집 분야 또는 부서/직군. 공고 제목이나 주요 업무에서 명확히 드러나는 분야도 작성 가능 (예: 백엔드 개발, AI 엔지니어링, 산업자동화·구동장치 기술영업)",
     )
     location: str = Field(
         default="공고 미기재",
-        description="근무 지역 (예: 서울 강남구, 경기 성남시 판교 등)",
+        description="일반적인 근무 지역을 시/군/구 단위까지만 기재 (예: 서울 강남구, 경기 성남시 분당구). 도로명, 번지, 건물명, 층·호수, 우편번호 등 상세 주소는 제외",
     )
     required_experience: str = Field(
         default="경력 무관 / 공고 미기재",
@@ -654,12 +840,32 @@ class ParsedJobAnalysis(BaseModel):
         default_factory=list,
         description="필수 또는 우대 자격증 목록 (없으면 빈 리스트)",
     )
-    required_skills: list[str] = Field(default_factory=list, description="공고 원문에 명시된 필수 기술 스택")
+    job_field_confirmed: bool = Field(
+        default=False,
+        description="UI 표시용 확인 상태. 공고 제목이나 주요 업무에 모집 분야가 직접적이고 명확하게 드러나면 true. 단순 추측만 가능한 경우에만 false",
+    )
+    location_confirmed: bool = Field(
+        default=False,
+        description="UI 표시용 확인 상태. 실제 공고에서 시/군/구 단위의 근무 지역을 확인할 수 있으면 true, 없거나 모호하면 false",
+    )
+    required_experience_confirmed: bool = Field(
+        default=False,
+        description="UI 표시용 확인 상태. 실제 공고에 경력 조건이 명확히 제시되면 true, 경력직 여부만 있고 세부 연차를 확인할 수 없는 경우를 포함해 불충분하면 false",
+    )
+    required_certifications_confirmed: bool = Field(
+        default=False,
+        description="UI 표시용 확인 상태. 실제 공고에서 필수 자격증이 하나 이상 명시되면 true, 필수 자격증이 명시되지 않았거나 확인할 수 없으면 false",
+    )
+    required_skills: list[str] = Field(
+        default_factory=list,
+        description="자격요건이나 업무에 명시된 필수 기술·언어·프레임워크·도구",
+    )
     required_qualifications: list[str] = Field(
         default_factory=list, description="기타 필수 자격요건 (학력, 전공, 병역 등)"
     )
     preferred_qualifications: list[str] = Field(
-        default_factory=list, description="우대사항"
+        default_factory=list,
+        description="우대사항에 명시된 기술과 경험. 공고에 우대사항이 없으면 빈 목록",
     )
     description: str = Field(description="실제 채용 공고 본문에 명시된 주요 업무 및 세부 내용 요약")
     official_benefits: str = Field(
@@ -758,8 +964,18 @@ def parse_and_create_job(
                 reasoning={"effort": "none"},
                 max_output_tokens=1800,
                 input=(
-                    "공고 원문에서 회사명, 직무, 근무지, 경력, 필수·우대요건, 기술, 업무, 공고에 적힌 처우만 추출하세요. "
-                    "원문에 없는 기업 정보는 추측하지 말고 자료 없음으로 두세요.\n"
+                    "공고 본문을 끝까지 확인하고 회사명, 직무, 근무지, 경력, 필수·우대요건, 기술, 업무, 공고에 적힌 처우를 추출하세요. "
+                    "근무지는 시/군/구 단위까지만 기재하고 도로명, 번지, 건물명, 층·호수, 우편번호 등 상세 주소는 제외하세요. "
+                    "required_skills에는 '자격요건'과 주요 업무를 포함한 공고 전체에서 명시된 필수 프로그래밍 언어, 기술, 프레임워크, 도구를 분류하세요. "
+                    "경력·학력·자격증·근무 가능 여부 같은 비기술 조건은 required_qualifications에 넣고 기술 역량을 이곳에 중복하지 마세요. "
+                    "preferred_qualifications에는 '우대사항'이나 '이런 분이면 더 좋아요'에 명시된 기술과 경험을 분류하세요. "
+                    "공고의 우대사항에 항목이 없으면 preferred_qualifications는 빈 배열로 두세요. "
+                    "본문에 해당 항목이 명시되어 있다면 해당 배열을 비우지 말고, 원문에 없는 항목은 만들어내지 마세요. "
+                    "원문에 없는 기업 정보는 추측하지 말고 자료 없음으로 두세요. "
+                    "확인 플래그는 제목·주요 업무에서 모집 분야가 명확하면 job_field_confirmed=true, "
+                    "시/군/구 근무지가 확인되면 location_confirmed=true, 경력 조건이 명확하면 "
+                    "required_experience_confirmed=true, 필수 자격증이 명시되면 "
+                    "required_certifications_confirmed=true로 설정하세요. 확인할 근거가 없으면 false로 두세요.\n"
                     + posting_context
                 ),
                 text_format=ParsedJobPosting,
@@ -810,7 +1026,9 @@ def parse_and_create_job(
     parsed.company = _clean_text(parsed.company, 150) or "기업명 미확인"
     parsed.title = _clean_text(parsed.title, 150) or "직무명 미확인"
     parsed.job_field = _clean_text(parsed.job_field, 150) or "공고 미기재"
-    parsed.location = _clean_text(parsed.location, 150) or "공고 미기재"
+    parsed.location = _generalize_location(_clean_text(parsed.location, 150)) or "공고 미기재"
+    if parsed.location == "공고 미기재":
+        parsed.location_confirmed = False
     parsed.required_experience = _clean_text(parsed.required_experience, 150) or "공고 미기재"
     parsed.company_profile = _clean_text(parsed.company_profile, 300) or "자료 없음"
     parsed.required_certifications = [_clean_text(c, 100) for c in parsed.required_certifications if c.strip()]

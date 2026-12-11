@@ -283,6 +283,24 @@ class MatchingAnalyzeRequest(RequestModel):
         return self
 
 
+class CoverLetterAnalyzeRequest(RequestModel):
+    job_text: str = Field(..., min_length=1, max_length=20_000)
+    cover_letter_text: str = Field(..., min_length=1, max_length=20_000)
+
+
+class CoverLetterImprovement(BaseModel):
+    section_title: str = Field(..., min_length=1)
+    job_requirement: str = Field(..., min_length=1)
+    feedback: str = Field(..., min_length=1)
+    suggested_revision: str = Field(..., min_length=1)
+
+
+class CoverLetterAnalysisResult(BaseModel):
+    overall_feedback: str = Field(..., min_length=1)
+    strengths: list[str] = Field(default_factory=list)
+    improvements: list[CoverLetterImprovement] = Field(default_factory=list)
+
+
 class MatchingAnalysisResult(BaseModel):
     job_title: str = Field(..., min_length=1)
     overall_fit_score: float = Field(..., ge=0.0, le=100.0)
