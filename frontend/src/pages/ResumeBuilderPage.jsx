@@ -888,7 +888,7 @@ export default function ResumeBuilderPage() {
       }</style>
 
       {isExtracting && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden h-screen w-screen">
           <div className="bg-[#fbfdfb] w-full max-w-sm rounded-3xl border border-[#b5d9be] p-7 text-center shadow-2xl space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-[#e3f0e5] text-[#2f6f44] flex items-center justify-center mx-auto">
               <Loader2 className="w-8 h-8 animate-spin" />
@@ -900,8 +900,8 @@ export default function ResumeBuilderPage() {
                 인적사항·학력·경력·자격증을 추출 중입니다.
               </p>
             </div>
-            <div className="w-full bg-[#e3f0e5] h-1.5 rounded-full overflow-hidden">
-              <div className="bg-[#2f6f44] h-full w-2/3 animate-pulse rounded-full" />
+            <div className="w-full bg-[#e3f0e5] h-1.5 rounded-full overflow-hidden relative">
+              <div className="template-loading-bar-fill" />
             </div>
           </div>
         </div>
@@ -1648,7 +1648,14 @@ export default function ResumeBuilderPage() {
               </div>
             )}
 
-            {isConvertingTemplate && <div className="p-6 text-center text-xs font-bold text-[#2f6f44]">기업 양식에 이력서 내용을 기입하고 에디터를 여는 중입니다...</div>}
+            {isConvertingTemplate && (
+              <div className="p-6 text-center">
+                <div className="text-xs font-bold text-[#2f6f44]">기업 양식에 이력서 내용을 기입하고 에디터를 여는 중입니다...</div>
+                <div className="template-loading">
+                  <div className="template-loading-bar"><div className="template-loading-bar-fill" /></div>
+                </div>
+              </div>
+            )}
             {onlyofficeSession ? (
               <div className="bg-white rounded-2xl border border-[#d7e2d8] shadow-sm overflow-hidden flex flex-col">
                 <div className="flex items-center justify-between px-4 py-2.5 bg-[#f2f8f3] border-b border-[#d7e2d8]">

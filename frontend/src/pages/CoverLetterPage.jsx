@@ -873,7 +873,7 @@ export default function CoverLetterPage() {
           role="dialog"
           aria-modal="true"
           aria-live="polite"
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 print:hidden h-screen w-screen"
         >
           <div className="bg-[#fbfdfb] w-full max-w-sm rounded-3xl border border-[#b5d9be] p-7 text-center shadow-2xl space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-[#e3f0e5] text-[#2f6f44] flex items-center justify-center mx-auto">
@@ -886,8 +886,8 @@ export default function CoverLetterPage() {
                 지원 동기·직무 경험·성장과정 항목을 추출하고 있습니다.
               </p>
             </div>
-            <div className="w-full bg-[#e3f0e5] h-1.5 rounded-full overflow-hidden">
-              <div className="bg-[#2f6f44] h-full w-2/3 animate-pulse rounded-full" />
+            <div className="w-full bg-[#e3f0e5] h-1.5 rounded-full overflow-hidden relative">
+              <div className="template-loading-bar-fill" />
             </div>
           </div>
         </div>
@@ -995,7 +995,7 @@ export default function CoverLetterPage() {
 
             <label className="md:col-span-4 bg-[#e3f0e5] hover:bg-[#d5e8d8] rounded-3xl border-2 border-dashed border-[#2f6f44] p-4 flex flex-col justify-between gap-2.5 cursor-pointer transition">
               <div>
-                <p className="text-xs font-black text-[#162419] break-keep">
+                <p className="text-xs font-black text-[#162419] truncate">
                   {isParsing
                     ? `⏳ 파일 분석 중: ${uploadedFile}`
                     : uploadedFile

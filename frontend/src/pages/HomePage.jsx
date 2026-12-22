@@ -818,8 +818,12 @@ export default function HomePage({ onOpenLogin, onLogin }) {
               ))}
               {chatLoading && (
                 <div className="flex justify-start">
-                  <div className="px-3.5 py-2.5 rounded-2xl bg-white text-[#546657] border border-[#d7e2d8] text-xs">
-                    답변을 작성하고 있습니다...
+                  <div className="px-3.5 py-2.5 rounded-2xl bg-white text-[#546657] border border-[#d7e2d8] text-xs flex items-center gap-2">
+                    <div className="chat-dots">
+                      <div className="chat-dot" />
+                      <div className="chat-dot" />
+                      <div className="chat-dot" />
+                    </div>
                   </div>
                 </div>
               )}
