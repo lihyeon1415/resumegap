@@ -450,14 +450,14 @@ function flowStep(slide, index, title, detail, left, top, width = 190) {
     const { x, y } = positions[i];
     const content = contributionCards[name];
     const active = Boolean(content);
-    addRect(slide, `contribution-${i}-panel`, x, y, 548, 190, active ? C.greenPale : C.white, active ? C.green : C.line, active ? 2 : 1);
+    addRect(slide, `contribution-${i}-panel`, x, y, 548, 198, active ? C.greenPale : C.white, active ? C.green : C.line, active ? 2 : 1);
     addRect(slide, `contribution-${i}-header`, x, y, 548, 42, active ? C.green : C.navy);
     addText(slide, `contribution-${i}-name`, name, x + 20, y, 508, 42, { fontSize: "16pt", bold: true, color: C.white });
     if (active) {
       addText(slide, `contribution-${i}-left-label`, content.leftLabel, x + 20, y + 52, 242, 22, { fontSize: "10pt", bold: true, color: C.green });
-      addText(slide, `contribution-${i}-left-detail`, content.left, x + 20, y + 76, 242, 104, { fontSize: name === "조수민" ? "8pt" : "8.8pt", color: C.ink, verticalAlignment: "top" });
+      addText(slide, `contribution-${i}-left-detail`, content.left, x + 20, y + 76, 242, 112, { fontSize: name === "조수민" ? "9pt" : "9.5pt", color: C.ink, verticalAlignment: "top" });
       addText(slide, `contribution-${i}-right-label`, content.rightLabel, x + 284, y + 52, 242, 22, { fontSize: "10pt", bold: true, color: C.green });
-      addText(slide, `contribution-${i}-right-detail`, content.right, x + 284, y + 76, 242, 104, { fontSize: name === "조수민" ? "7.5pt" : "8.8pt", color: C.ink, verticalAlignment: "top" });
+      addText(slide, `contribution-${i}-right-detail`, content.right, x + 284, y + 76, 242, 112, { fontSize: name === "조수민" ? "8.5pt" : "9.5pt", color: C.ink, verticalAlignment: "top" });
     } else if (name !== "박성현") {
       addRect(slide, `contribution-${i}-future-rule-1`, x + 20, y + 92, 508, 1, C.line);
       addRect(slide, `contribution-${i}-future-rule-2`, x + 20, y + 126, 508, 1, C.line);
@@ -487,19 +487,19 @@ function flowStep(slide, index, title, detail, left, top, width = 190) {
       lesson: "화면·API·DB를 함께 확인해야 문제를 정확히 찾을 수 있음을 배웠습니다. 작은 여백과 줄바꿈도 사용성에 영향을 줘 실제 화면에서 반복 확인하는 과정이 중요하다고 느꼈습니다.",
     },
   };
-  const positions = [{ x: 72, y: 208 }, { x: 660, y: 208 }, { x: 72, y: 414 }, { x: 660, y: 414 }];
+  const positions = [{ x: 72, y: 202 }, { x: 660, y: 202 }, { x: 72, y: 410 }, { x: 660, y: 410 }];
   members.forEach((name, i) => {
     const { x, y } = positions[i];
     const content = reflectionCards[name];
     const active = Boolean(content);
-    addRect(slide, `reflection-${i}-panel`, x, y, 548, 190, active ? C.orangePale : C.white, active ? C.orange : C.line, active ? 2 : 1);
+    addRect(slide, `reflection-${i}-panel`, x, y, 548, 198, active ? C.orangePale : C.white, active ? C.orange : C.line, active ? 2 : 1);
     addRect(slide, `reflection-${i}-header`, x, y, 548, 42, active ? C.orange : C.green);
     addText(slide, `reflection-${i}-name`, name, x + 20, y, 508, 42, { fontSize: "16pt", bold: true, color: C.white });
     if (active) {
       addText(slide, `reflection-${i}-challenge-label`, "기억에 남는 어려움", x + 20, y + 52, 242, 22, { fontSize: "10pt", bold: true, color: C.orange });
-      addText(slide, `reflection-${i}-challenge`, content.challenge, x + 20, y + 78, 242, 102, { fontSize: name === "조수민" ? "8pt" : "8.8pt", color: C.ink, verticalAlignment: "top" });
+      addText(slide, `reflection-${i}-challenge`, content.challenge, x + 20, y + 78, 242, 110, { fontSize: name === "조수민" ? "9pt" : "9.5pt", color: C.ink, verticalAlignment: "top" });
       addText(slide, `reflection-${i}-lesson-label`, "배운 점과 느낀 점", x + 284, y + 52, 242, 22, { fontSize: "10pt", bold: true, color: C.orange });
-      addText(slide, `reflection-${i}-lesson`, content.lesson, x + 284, y + 78, 242, 102, { fontSize: name === "조수민" ? "7.8pt" : "8.8pt", color: C.ink, verticalAlignment: "top" });
+      addText(slide, `reflection-${i}-lesson`, content.lesson, x + 284, y + 78, 242, 110, { fontSize: name === "조수민" ? "8.5pt" : "9.5pt", color: C.ink, verticalAlignment: "top" });
     } else if (name !== "박성현") {
       addRect(slide, `reflection-${i}-future-rule-1`, x + 20, y + 92, 508, 1, C.line);
       addRect(slide, `reflection-${i}-future-rule-2`, x + 20, y + 126, 508, 1, C.line);
@@ -571,8 +571,8 @@ function flowStep(slide, index, title, detail, left, top, width = 190) {
   ];
   cards.forEach(([x, title, detail], i) => {
     addRect(slide, `db-${i}-panel`, x, 250, 248, 230, i === 0 ? C.navy : C.white, i === 0 ? C.navy : C.line, 1);
-    addText(slide, `db-${i}-title`, title, x + 18, 274, 212, 34, { fontSize: "16pt", bold: true, color: i === 0 ? C.white : C.navy });
-    addText(slide, `db-${i}-detail`, detail, x + 18, 338, 212, 110, { fontSize: "14pt", color: i === 0 ? C.white : C.ink, verticalAlignment: "top" });
+    addText(slide, `db-${i}-title`, title, x + 18, 274, 212, 34, { fontSize: "17pt", bold: true, color: i === 0 ? C.white : C.navy });
+    addText(slide, `db-${i}-detail`, detail, x + 18, 338, 212, 110, { fontSize: "15.5pt", color: i === 0 ? C.white : C.ink, verticalAlignment: "top" });
   });
   addText(slide, "db-note", "SQLite로 로컬 실행을 지원하고, libsql/Turso 외부 DB와 호환되도록 CRUD 계층을 분리했습니다.", 120, 540, 1040, 34, { fontSize: "14pt", color: C.gray, alignment: "center" });
   addNotes(slide, ["DB 계층은 사용자와 문서, 분석 결과, 면접 기록을 기능별로 나눠 저장합니다. 로컬에서는 SQLite를 사용하고, 배포 환경에서는 libsql과 Turso 연결을 사용할 수 있도록 연결 계층과 CRUD 도우미를 분리했습니다."]);
@@ -588,8 +588,8 @@ function flowStep(slide, index, title, detail, left, top, width = 190) {
   ];
   groups.forEach(([x, title, detail], i) => {
     addRect(slide, `api-${i}-panel`, x, 250, 248, 230, i === 2 ? C.greenPale : C.white, i === 2 ? C.green : C.line, 1);
-    addText(slide, `api-${i}-title`, title, x + 18, 278, 212, 34, { fontSize: "16pt", bold: true, color: C.navy });
-    addText(slide, `api-${i}-detail`, detail, x + 18, 350, 212, 86, { fontSize: "14pt", color: C.ink, verticalAlignment: "top" });
+    addText(slide, `api-${i}-title`, title, x + 18, 278, 212, 34, { fontSize: "17pt", bold: true, color: C.navy });
+    addText(slide, `api-${i}-detail`, detail, x + 18, 350, 212, 86, { fontSize: "15.5pt", color: C.ink, verticalAlignment: "top" });
   });
   addText(slide, "api-flow", "router → service → database → response", 190, 540, 900, 34, { fontSize: "16pt", bold: true, color: C.orange, alignment: "center" });
   addNotes(slide, ["API는 인증, 문서, 분석, 공고, 모의면접처럼 기능별로 나눴습니다. 라우터는 요청과 응답을 정리하고, 실제 판단과 저장은 서비스 로직과 DB 계층에서 처리하도록 분리했습니다."]);
