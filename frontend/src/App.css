@@ -275,6 +275,12 @@ select:focus {
 .auth-submit:hover:not(:disabled) { background: linear-gradient(110deg, #087e61, #05664e); box-shadow: 0 12px 26px rgba(8, 134, 106, .24); }
 .button-spinner, .loader { width: 16px; height: 16px; display: inline-block; border: 2px solid #d5e4d7; border-top-color: var(--primary); border-radius: 50%; animation: account-spin .8s linear infinite; }
 @keyframes account-spin { to { transform: rotate(360deg); } }
+.chat-dots { display: flex; gap: 2px; align-items: center; }
+.chat-dot { width: 6px; height: 6px; border-radius: 50%; background: #546657; animation: chat-dots-bounce 1.4s infinite both; }
+.chat-dot:nth-child(1) { animation-delay: 0s; }
+.chat-dot:nth-child(2) { animation-delay: 0.2s; }
+.chat-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chat-dots-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .form-error, .form-notice { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; padding: 12px 13px; border: 1px solid #e3beba; border-radius: 12px; color: #944d45; background: #fff6f4; font-size: 11px; line-height: 1.5; }
 .form-notice { border-color: #cde5dc; color: #236a54; background: #f0f8f4; }
 .auth-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding: 13px 15px; border: 1px solid #e5eee9; border-radius: 12px; color: #71847a; background: #f8fbf9; font-size: 11px; }
@@ -636,6 +642,10 @@ select:focus {
 }
 
 .loading-line { flex-shrink: 0; display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #6d806f; font-size: 12px; }
+.template-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px; }
+.template-loading-bar { width: 100%; height: 6px; background: #e8f0ec; overflow: hidden; position: relative; }
+.template-loading-bar-fill { position: absolute; height: 100%; width: 30%; background: linear-gradient(90deg, #0b9270, #08775c, #0b9270); animation: template-loading-progress 2s infinite linear; border-radius: 3px; }
+@keyframes template-loading-progress { 0% { left: -30%; } 100% { left: 100%; } }
 .session-alert, .resource-error { flex-shrink: 0; display: flex; align-items: center; gap: 9px; margin-bottom: 13px; padding: 10px 12px; border: 1px solid #f0d7ab; border-radius: 9px; color: #835d2e; background: #fff9ef; font-size: 12px; }
 .session-alert span, .resource-error span { flex: 1; }
 .session-alert button, .resource-error button { border: 0; color: var(--primary); background: transparent; font-weight: 700; cursor: pointer; }
