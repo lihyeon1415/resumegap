@@ -38,6 +38,7 @@ export default function LoginModal({ isOpen, onClose, onAuthenticated }) {
       } else if (!signup) {
         localStorage.removeItem('resumegap_remembered_identifier');
       }
+      if (signup) setMode('login');
       onAuthenticated({ ...session, rememberMe: signup || rememberLogin });
       onClose();
     } catch (requestError) {
