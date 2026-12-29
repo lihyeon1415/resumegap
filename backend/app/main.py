@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 APP_DIR = Path(__file__).resolve().parent
@@ -215,11 +216,24 @@ def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
+class SpaStaticFiles(StaticFiles):
+    """Serve index.html for client-side routes while preserving real 404s."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            # Unknown API endpoints and missing assets must remain 404s.
+            if exc.status_code != 404 or path.startswith(("api/", "docs", "redoc")) or path.endswith((".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".woff", ".woff2")):
+                raise
+            return await super().get_response("index.html", scope)
+
+
 # When the frontend is bundled into the backend image, serve the Vite build
 # from the same origin while keeping all API routes above this mount intact.
 if FRONTEND_DIST_DIR.is_dir():
     app.mount(
         "/",
-        StaticFiles(directory=FRONTEND_DIST_DIR, html=True),
+        SpaStaticFiles(directory=FRONTEND_DIST_DIR, html=True),
         name="frontend",
     )
