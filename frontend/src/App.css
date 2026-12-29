@@ -1487,6 +1487,29 @@ select:focus {
   .interview-answer-copy, .interview-feedback, .interview-not-answered, .interview-no-questions { margin-left: 0; }
 }
 
+/* 내부 작업 화면은 장식보다 정보 가독성을 우선 */
+.site-main-inner::before,
+.site-main-inner::after { display: none !important; }
+.site-main-inner > .space-y-6 > :first-child,
+.site-main-inner > .space-y-10 > :first-child,
+.route-resume-builder > .space-y-6 > :first-child,
+.route-cover-letter > .space-y-6 > :first-child,
+.route-analyze > .space-y-10 > :first-child,
+.route-feedback > .space-y-10 > :first-child {
+  background-image: none !important;
+  background-color: rgba(255,255,255,.96) !important;
+}
+.route-resume-builder > .space-y-6 > :first-child,
+.route-cover-letter > .space-y-6 > :first-child,
+.route-analyze > .space-y-10 > :first-child,
+.route-feedback > .space-y-10 > :first-child {
+  border-top: 3px solid #b8dcc2;
+}
+.route-cover-letter > .space-y-6 > :first-child { border-top-color: #b8dcc2; }
+.route-analyze > .space-y-10 > :first-child { border-top-color: #d8c28d; }
+.route-feedback > .space-y-10 > :first-child { border-top-color: #b7c4e8; }
+.route-interview .interview-page-intro { background-image: none !important; background-color: #f8fcf9 !important; }
+
 /* 라우트별 포인트 컬러와 작업 화면 강조선 */
 .route-resume-builder::before,
 .route-cover-letter::before,
