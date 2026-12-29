@@ -1487,6 +1487,63 @@ select:focus {
   .interview-answer-copy, .interview-feedback, .interview-not-answered, .interview-no-questions { margin-left: 0; }
 }
 
+/* 내부 작업 화면 디테일 보정 */
+.page-section-heading {
+  align-items: flex-start;
+  margin: 7px 0 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #dbe8de;
+}
+.page-section-heading h2 { margin: 5px 0 6px; color: #173622; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.055em; }
+.page-section-heading p { color: #66786b; font-size: 12px; line-height: 1.65; }
+.eyebrow { color: #167451; font-size: 10px; letter-spacing: .18em; }
+.button {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  color: #355542;
+  border-color: #d5e4d8;
+  box-shadow: 0 3px 9px rgba(30, 78, 48, .04);
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+}
+.button:hover { transform: translateY(-1px); border-color: #b9d6c1; box-shadow: 0 8px 17px rgba(30, 78, 48, .08); }
+.button-primary { border-color: #087b60; background: linear-gradient(135deg, #087b60, #2f8c68); box-shadow: 0 8px 18px rgba(8, 123, 96, .17); }
+.button-primary:hover { border-color: #07684f; background: linear-gradient(135deg, #07684f, #267a57); }
+.button-outline { background: rgba(255,255,255,.75); }
+.button-small { min-height: 35px; padding: 0 12px; }
+.panel {
+  padding: 20px;
+  border-color: #d8e5da;
+  border-radius: 18px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 12px 28px rgba(28, 65, 48, .05);
+}
+.empty-state { min-height: 220px; border: 1px dashed #bfd8c5; background: linear-gradient(145deg, #fbfefb, #f5faf6); }
+.empty-icon { width: 48px; height: 48px; border-radius: 14px; }
+.form-actions { padding-top: 5px; }
+.toast { border-radius: 14px; box-shadow: 0 16px 36px rgba(22, 50, 29, .16); }
+
+.mypage-sidebar { border-color: #d4e3d7; box-shadow: 0 18px 45px rgba(30, 83, 57, .08); }
+.workspace-nav { gap: 5px; }
+.workspace-nav-item { min-height: 50px; border: 1px solid transparent; border-radius: 12px; }
+.workspace-nav-item.selected,
+.workspace-nav-item:hover { border-color: #cce5d4; box-shadow: 0 5px 15px rgba(8, 134, 106, .06); }
+.overview-stats-panel,
+.resume-card,
+.cover-letter-group,
+.saved-job-card,
+.analysis-card,
+.document-card { border-color: #d8e5da; border-radius: 18px; box-shadow: 0 10px 27px rgba(28, 65, 48, .045); }
+.resume-card:hover,
+.cover-letter-group:hover,
+.saved-job-card:hover { border-color: #badac5; box-shadow: 0 14px 31px rgba(28, 65, 48, .08); }
+
+@media (max-width: 700px) {
+  .page-section-heading { margin-bottom: 15px; padding-bottom: 12px; }
+  .page-section-heading h2 { font-size: 25px; }
+  .panel { padding: 15px; border-radius: 15px; }
+}
+
 /* 인쇄 전용 */
 @media print {
   body * { visibility: hidden !important; }
