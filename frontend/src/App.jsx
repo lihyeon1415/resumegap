@@ -169,7 +169,7 @@ function NavLayout({ children, toast, user, onOpenLogin, onLogout }) {
         </div>
       </header>
 
-      <main className={`${isHome ? 'w-full' : 'max-w-7xl mx-auto px-4 md:px-6 pt-40 pb-8'} print:p-0`} style={isInterview ? { paddingTop: '10rem', paddingBottom: 0 } : undefined}>
+      <main className={`${isHome ? 'site-main site-main-home w-full' : 'site-main site-main-inner max-w-7xl mx-auto px-4 md:px-6 pt-40 pb-8'} print:p-0`} style={isInterview ? { paddingTop: '10rem', paddingBottom: 0 } : undefined}>
         {children}
       </main>
 

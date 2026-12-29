@@ -1487,6 +1487,132 @@ select:focus {
   .interview-answer-copy, .interview-feedback, .interview-not-answered, .interview-no-questions { margin-left: 0; }
 }
 
+/* 전면 공통 리디자인: 모든 실제 작업 화면을 하나의 제품 셸로 통일 */
+body {
+  background:
+    radial-gradient(circle at 90% 4%, rgba(205, 233, 213, .4), transparent 22rem),
+    linear-gradient(180deg, #eef5ef 0%, #eef2ee 42%, #edf2ee 100%) !important;
+}
+.site-main { position: relative; isolation: isolate; }
+.site-main-inner {
+  min-height: calc(100vh - 88px);
+  padding-top: 132px !important;
+  padding-bottom: 64px !important;
+}
+.site-main-inner::before {
+  position: fixed;
+  top: 92px;
+  right: -170px;
+  z-index: -1;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(91, 162, 116, .12);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.site-main-inner > .space-y-6,
+.site-main-inner > .space-y-10,
+.site-main-inner > .interview-page {
+  width: 100%;
+  max-width: 1240px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.site-main-inner > .space-y-6,
+.site-main-inner > .space-y-10 { gap: 30px; }
+.site-main-inner > .space-y-6 > :first-child,
+.site-main-inner > .space-y-10 > :first-child {
+  position: relative;
+  overflow: hidden;
+}
+.site-main-inner > .space-y-6 > :first-child::after,
+.site-main-inner > .space-y-10 > :first-child::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 4px;
+  border-radius: 0 0 5px 0;
+  background: linear-gradient(90deg, #0a8b68, #8ad1aa);
+  content: '';
+}
+.site-main-inner .bg-white { background-color: rgba(255,255,255,.94); }
+.site-main-inner .bg-stone-50\/60 { background-color: rgba(247,250,247,.88); }
+.site-main-inner .rounded-\[28px\] { border-radius: 26px; }
+.site-main-inner h1 { color: #102f22; font-weight: 850; letter-spacing: -.06em; }
+.site-main-inner h2 { color: #183c2a; font-weight: 820; letter-spacing: -.045em; }
+.site-main-inner h3 { letter-spacing: -.025em; }
+.site-main-inner label { color: #486052; font-weight: 700; }
+.site-main-inner input:not([type="checkbox"]):not([type="radio"]),
+.site-main-inner textarea,
+.site-main-inner select {
+  min-height: 44px;
+  border-color: #c7dacb !important;
+  border-radius: 12px;
+  background: #f6faf7 !important;
+}
+.site-main-inner input:focus,
+.site-main-inner textarea:focus,
+.site-main-inner select:focus {
+  border-color: #15945b !important;
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(21, 148, 91, .13) !important;
+}
+.site-main-inner button:not(.interview-page button) { border-radius: 11px; }
+.site-main-inner .shadow-sm { box-shadow: 0 8px 20px rgba(35, 78, 50, .055); }
+.site-main-inner .shadow-xs { box-shadow: 0 8px 20px rgba(35, 78, 50, .045); }
+.site-main-inner .border-stone-200\/90,
+.site-main-inner .border-stone-200\/80,
+.site-main-inner .border-slate-200 { border-color: #d7e5da; }
+.site-main-inner .border-emerald-100,
+.site-main-inner .border-emerald-200 { border-color: #c5e2ce; }
+
+/* 기업분석·AI코칭의 입력/결과를 작업 흐름처럼 보이게 정리 */
+.site-main-inner > .space-y-10 > section.grid,
+.site-main-inner > .space-y-10 > div.grid { align-items: stretch; }
+.site-main-inner > .space-y-10 > section.grid > section,
+.site-main-inner > .space-y-10 > div.grid > section { min-height: 420px; }
+.site-main-inner > .space-y-10 > section.grid > section > div:first-child,
+.site-main-inner > .space-y-10 > div.grid > section > div:first-child {
+  border-bottom-color: #e1ece3;
+  background: #f8fbf8;
+}
+
+/* 이력서·자소서 편집 화면 */
+.site-main-inner > .space-y-6 > div.grid { align-items: stretch; }
+.site-main-inner > .space-y-6 > div.grid > div,
+.site-main-inner > .space-y-6 > div.grid > section { min-width: 0; }
+.site-main-inner > .space-y-6 .bg-\[\#fbfdfb\] { background-color: rgba(255,255,255,.96); }
+.site-main-inner > .space-y-6 .border-dashed { border-color: #abd9bc; background: linear-gradient(145deg, #f0faf3, #ffffff); }
+
+/* 로그인·오류·로딩 상태도 제품 화면과 같은 톤 */
+.account-loading {
+  min-height: 52vh;
+  margin: 0 auto;
+  padding: 28px;
+  color: #536a5b;
+  font-size: 13px;
+}
+.account-loading p { max-width: 520px; padding: 16px 18px; border: 1px solid #d4e5d8; border-radius: 14px; background: rgba(255,255,255,.88); line-height: 1.7; text-align: center; }
+
+@media (max-width: 900px) {
+  .site-main-inner { padding-top: 112px !important; padding-bottom: 42px !important; }
+  .site-main-inner > .space-y-6,
+  .site-main-inner > .space-y-10,
+  .site-main-inner > .interview-page { max-width: 100%; }
+  .site-main-inner > .space-y-10 > section.grid > section,
+  .site-main-inner > .space-y-10 > div.grid > section { min-height: 0; }
+}
+@media (max-width: 700px) {
+  .site-main-inner { padding-top: 89px !important; padding-right: 12px !important; padding-left: 12px !important; }
+  .site-main-inner > .space-y-6,
+  .site-main-inner > .space-y-10 { gap: 20px; }
+  .site-main-inner > .space-y-6 > :first-child,
+  .site-main-inner > .space-y-10 > :first-child { border-radius: 19px; }
+  .site-main-inner .rounded-\[28px\] { border-radius: 19px; }
+}
+
 /* 내부 작업 화면 디테일 보정 */
 .page-section-heading {
   align-items: flex-start;
