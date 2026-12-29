@@ -1487,6 +1487,50 @@ select:focus {
   .interview-answer-copy, .interview-feedback, .interview-not-answered, .interview-no-questions { margin-left: 0; }
 }
 
+/* 라우트별 포인트 컬러와 작업 화면 강조선 */
+.route-resume-builder::before,
+.route-cover-letter::before,
+.route-analyze::before,
+.route-feedback::before,
+.route-interview::before,
+.route-mypage::before {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 100%;
+  height: 3px;
+  content: '';
+  pointer-events: none;
+}
+.route-resume-builder::before { background: linear-gradient(90deg, #087b60, #72c49a); }
+.route-cover-letter::before { background: linear-gradient(90deg, #7b6baa, #c3b5ee); }
+.route-analyze::before { background: linear-gradient(90deg, #b77a2d, #e9c27a); }
+.route-feedback::before { background: linear-gradient(90deg, #5e6fb4, #a9b5ed); }
+.route-interview::before { background: linear-gradient(90deg, #0a8b68, #5fd5b0); }
+.route-mypage::before { background: linear-gradient(90deg, #2f6f44, #9bcaa5); }
+.route-resume-builder > .space-y-6 > :first-child,
+.route-cover-letter > .space-y-6 > :first-child,
+.route-analyze > .space-y-10 > :first-child,
+.route-feedback > .space-y-10 > :first-child {
+  background-image: radial-gradient(circle at 100% 0, rgba(198, 230, 207, .38), transparent 17rem);
+}
+.route-cover-letter > .space-y-6 > :first-child { background-image: radial-gradient(circle at 100% 0, rgba(218, 208, 246, .38), transparent 17rem); }
+.route-analyze > .space-y-10 > :first-child { background-image: radial-gradient(circle at 100% 0, rgba(250, 223, 174, .4), transparent 17rem); }
+.route-feedback > .space-y-10 > :first-child { background-image: radial-gradient(circle at 100% 0, rgba(200, 210, 246, .42), transparent 17rem); }
+.route-resume-builder > .space-y-6 > :first-child,
+.route-cover-letter > .space-y-6 > :first-child { padding-top: 27px; padding-bottom: 22px; }
+.route-resume-builder > .space-y-6 > div.grid > div,
+.route-cover-letter > .space-y-6 > div.grid > div,
+.route-analyze > .space-y-10 > section,
+.route-feedback > .space-y-10 > section { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.route-resume-builder > .space-y-6 > div.grid > div:hover,
+.route-cover-letter > .space-y-6 > div.grid > div:hover,
+.route-analyze > .space-y-10 > section:hover,
+.route-feedback > .space-y-10 > section:hover { border-color: #b8d7c0; box-shadow: 0 20px 42px rgba(34, 76, 47, .09); }
+.route-interview .interview-page-intro { background-image: radial-gradient(circle at 100% 0, rgba(186, 233, 209, .45), transparent 18rem); }
+.route-mypage .mypage-container { width: min(1600px, calc(100% - 10px)); }
+
 /* 전면 공통 리디자인: 모든 실제 작업 화면을 하나의 제품 셸로 통일 */
 body {
   background:
