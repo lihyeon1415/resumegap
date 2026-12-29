@@ -2019,3 +2019,139 @@ main > div.space-y-6 .rounded-3xl { border-radius: 22px; }
   .interview-question-preview > section { align-self: stretch; height: 100%; }
   .interview-setup-aside { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 }
+
+/* --------------------------------------------------------------------------
+   공개 서비스용 최종 화면 정리
+   모든 라우트가 같은 제품 셸 안에서 보이도록 표면·간격·상호작용을 통일한다.
+   -------------------------------------------------------------------------- */
+body {
+  background: #f1f5f2 !important;
+}
+.site-main-inner {
+  padding-right: clamp(16px, 3vw, 34px) !important;
+  padding-left: clamp(16px, 3vw, 34px) !important;
+}
+.site-main-inner::before { display: none !important; }
+.site-main-inner > .space-y-6,
+.site-main-inner > .space-y-10,
+.site-main-inner > .interview-page {
+  max-width: 1280px;
+}
+.site-main-inner > .space-y-6 > :first-child,
+.site-main-inner > .space-y-10 > :first-child,
+.site-main-inner > .interview-page > .interview-page-intro {
+  border-radius: 26px !important;
+  background-image: none !important;
+  box-shadow: 0 18px 46px rgba(34, 76, 47, .07) !important;
+}
+.site-main-inner > .space-y-6 > div.grid,
+.site-main-inner > .space-y-10 > div.grid,
+.site-main-inner > .space-y-10 > section.grid {
+  gap: 20px;
+}
+.site-main-inner > .space-y-6 > div.grid > *,
+.site-main-inner > .space-y-10 > div.grid > *,
+.site-main-inner > .space-y-10 > section.grid > *,
+.site-main-inner > .space-y-10 > section:not(.interview-page-intro) {
+  border-radius: 22px !important;
+  border-color: #d7e5da !important;
+  box-shadow: 0 12px 30px rgba(34, 76, 47, .05) !important;
+}
+.site-main-inner > .space-y-6 > div.grid > *:hover,
+.site-main-inner > .space-y-10 > div.grid > *:hover,
+.site-main-inner > .space-y-10 > section.grid > *:hover {
+  border-color: #b6d7bf !important;
+  box-shadow: 0 18px 36px rgba(34, 76, 47, .09) !important;
+  transform: translateY(-2px);
+}
+.site-main-inner :is(input, textarea, select) {
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.site-main-inner :is(button, a) {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.site-main-inner :is(button, a):focus-visible,
+.main-navigation-header a:focus-visible,
+.main-navigation-header button:focus-visible {
+  outline: 3px solid rgba(21, 148, 91, .25);
+  outline-offset: 3px;
+}
+
+/* 기업 분석과 AI 코칭은 입력 → 결과 흐름이 한눈에 보이도록 정돈 */
+.route-analyze > .space-y-10 > :first-child,
+.route-feedback > .space-y-10 > :first-child {
+  border-top-color: #87c49c !important;
+  background: linear-gradient(135deg, #fbfefb 0%, #f3faf5 100%) !important;
+}
+.route-analyze > .space-y-10 > section.grid,
+.route-feedback > .space-y-10 > form,
+.route-feedback > .space-y-10 > section {
+  background: rgba(255,255,255,.96);
+}
+.route-analyze .rounded-3xl,
+.route-feedback .rounded-3xl { border-radius: 22px !important; }
+
+/* 이력서·자소서는 편집 영역과 보조 패널의 경계를 선명하게 */
+.route-resume-builder > .space-y-6 > :first-child,
+.route-cover-letter > .space-y-6 > :first-child {
+  border-top-color: #79c39a !important;
+  background: #fff !important;
+}
+.route-resume-builder > .space-y-6 > div.grid > *,
+.route-cover-letter > .space-y-6 > div.grid > * {
+  min-width: 0;
+}
+.route-resume-builder .bg-\[\#162419\],
+.route-cover-letter .bg-\[\#162419\] {
+  border-radius: 22px !important;
+  box-shadow: 0 16px 32px rgba(13, 41, 24, .13);
+}
+
+/* 모의 면접은 진행 안내·설정·질문 목록의 계층을 분명하게 */
+.route-interview .interview-page-intro {
+  border-top: 3px solid #57b889 !important;
+  background: #f8fcf9 !important;
+}
+.route-interview .interview-process,
+.route-interview .interview-setup-panel,
+.route-interview .interview-setup-aside > *,
+.route-interview .interview-question-preview > section {
+  border-radius: 20px !important;
+  border-color: #d5e6da !important;
+  box-shadow: 0 12px 28px rgba(34, 76, 47, .055) !important;
+}
+
+/* 마이페이지도 동일한 표면과 선택 상태를 사용 */
+.route-mypage .mypage-container { width: min(1540px, calc(100% - 28px)); }
+.route-mypage .mypage-sidebar,
+.route-mypage .mypage-content,
+.route-mypage .overview-stats-panel,
+.route-mypage .panel,
+.route-mypage .resume-card,
+.route-mypage .cover-letter-group,
+.route-mypage .saved-job-card,
+.route-mypage .analysis-card,
+.route-mypage .document-card {
+  border-radius: 20px;
+  border-color: #d7e5da;
+  box-shadow: 0 12px 30px rgba(34, 76, 47, .055);
+}
+.route-mypage .workspace-nav-item.selected {
+  border-color: #a9d5b5;
+  background: #f1faf3;
+  color: #176b45;
+}
+
+@media (max-width: 700px) {
+  .site-main-inner { padding-top: 92px !important; padding-bottom: 38px !important; }
+  .site-main-inner > .space-y-6 > :first-child,
+  .site-main-inner > .space-y-10 > :first-child,
+  .site-main-inner > .interview-page > .interview-page-intro { border-radius: 20px !important; }
+  .site-main-inner > .space-y-6 > div.grid,
+  .site-main-inner > .space-y-10 > div.grid,
+  .site-main-inner > .space-y-10 > section.grid { gap: 14px; }
+  .site-main-inner > .space-y-6 > div.grid > *,
+  .site-main-inner > .space-y-10 > div.grid > *,
+  .site-main-inner > .space-y-10 > section.grid > * { border-radius: 18px !important; }
+  .route-mypage .mypage-container { width: calc(100% - 18px); }
+}
