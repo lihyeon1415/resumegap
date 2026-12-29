@@ -2200,6 +2200,16 @@ body {
   background: #f8fcf9;
 }
 .template-loading-bar { max-width: 360px; border-radius: 999px; }
+.loading-shell { position: relative; overflow: hidden; }
+.loading-shell::before {
+  width: min(300px, 72%);
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e4f0e7 20%, #c5e3ce 50%, #e4f0e7 80%);
+  background-size: 220% 100%;
+  animation: goodvibe-loading-sweep 1.35s ease-in-out infinite;
+  content: '';
+}
 .analysis-empty-state {
   min-height: 260px;
   border-color: #c8ddcc !important;
@@ -2284,7 +2294,29 @@ body {
   .route-cover-letter .button { min-height: 38px; padding-right: 10px; padding-left: 10px; font-size: 11px; }
   .route-analyze .analysis-empty-state { padding: 20px 12px !important; }
   .route-analyze .analysis-empty-state p:last-of-type { font-size: 11px; }
+  .resume-upload-actions { align-items: stretch; flex-direction: column; }
+  .resume-upload-actions button { min-height: 44px; white-space: normal; line-height: 1.25; }
 }
+
+/* 태블릿 폭에서 카드가 눌리지 않도록 열과 여백을 한 단계 줄인다 */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .site-main-inner { padding-right: 20px !important; padding-left: 20px !important; padding-top: 118px !important; }
+  .main-navigation-header nav a { min-width: 84px; padding-right: 8px; padding-left: 8px; font-size: 11px; }
+  .main-navigation-header > div > div { gap: 10px; }
+  .route-interview .interview-setup-grid { grid-template-columns: minmax(0, 1fr) 280px; }
+  .site-main-inner > .space-y-6 > div.grid,
+  .site-main-inner > .space-y-10 > div.grid,
+  .site-main-inner > .space-y-10 > section.grid { gap: 16px; }
+}
+
+/* 모의면접 회사 정보는 긴 공고도 카드 밖으로 튀어나오지 않게 한다 */
+.route-interview .interview-setup-aside dd,
+.route-interview .interview-setup-aside .overflow-y-auto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.route-interview .interview-setup-aside .overflow-y-auto p { max-width: 100%; }
 
 /* 오류·세션 만료 안내를 같은 경고 컴포넌트처럼 표시 */
 .site-main-inner [role="alert"],

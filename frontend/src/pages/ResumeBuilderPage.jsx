@@ -986,7 +986,7 @@ export default function ResumeBuilderPage() {
               <p className="text-xs font-black text-[#162419]">이력서 및 기업 양식 첨부</p>
               <p className="text-[11px] text-[#2f6f44] mt-0.5">.xlsx, .docx을 지원합니다. (.hwp 미지원) </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="resume-upload-actions flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}

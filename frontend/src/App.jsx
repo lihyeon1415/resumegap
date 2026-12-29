@@ -312,10 +312,10 @@ function AppContent() {
           onOpenLogin={() => setIsLoginOpen(true)}
           onLogout={handleLogout}
         >
-          <Suspense fallback={<div className="account-loading">화면을 불러오는 중…</div>}>
+          <Suspense fallback={<div className="account-loading loading-shell">화면을 불러오는 중…</div>}>
           <Routes>
             <Route path="/" element={<HomePage onOpenLogin={() => setIsLoginOpen(true)} />} />
-            <Route path="/mypage" element={authLoading ? <div className="account-loading">계정 정보를 확인하고 있어요…</div> : user ? <MyPage user={user} onUserUpdate={setUser} onReauth={handleReauth} /> : authError && getAccessToken() ? <div className="account-loading" role="alert"><p>{authError}</p><button type="button" className="button button-primary button-small" onClick={() => { setAuthError(''); setAuthLoading(true); setAuthRetryKey((current) => current + 1); }}>다시 확인</button></div> : <Navigate to="/" replace />} />
+            <Route path="/mypage" element={authLoading ? <div className="account-loading loading-shell">계정 정보를 확인하고 있어요…</div> : user ? <MyPage user={user} onUserUpdate={setUser} onReauth={handleReauth} /> : authError && getAccessToken() ? <div className="account-loading" role="alert"><p>{authError}</p><button type="button" className="button button-primary button-small" onClick={() => { setAuthError(''); setAuthLoading(true); setAuthRetryKey((current) => current + 1); }}>다시 확인</button></div> : <Navigate to="/" replace />} />
             <Route path="/resume-builder" element={<ResumeBuilderPage />} />
             <Route path="/cover-letter" element={<CoverLetterPage />} />
             <Route path="/analyze" element={<AnalyzePage user={user} onLogin={() => setIsLoginOpen(true)} />} />
