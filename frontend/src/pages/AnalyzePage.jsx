@@ -524,7 +524,7 @@ export default function AnalyzePage({ user, onLogin }) {
             </div>
 
             {!companyName && !companyDetails ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-[#FAF8F5] border border-dashed border-stone-200 text-xs text-stone-500 space-y-2">
+              <div className="analysis-empty-state flex-1 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-[#FAF8F5] border border-dashed border-stone-200 text-xs text-stone-500 space-y-2">
                 <Target className="w-6 h-6 text-stone-400" />
                 <p className="font-bold text-stone-700">분석된 채용 공고가 아직 없습니다</p>
                 <p className="leading-relaxed">

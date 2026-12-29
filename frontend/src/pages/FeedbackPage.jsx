@@ -712,7 +712,7 @@ export default function FeedbackPage({ user, authLoading, onLogin }) {
 
   if (authLoading) {
     return (
-      <div className="min-h-[40vh] flex items-center justify-center gap-2 text-sm font-semibold text-[#546657]">
+      <div className="page-loading-state min-h-[40vh] flex items-center justify-center gap-2 text-sm font-semibold text-[#546657]">
         <Loader2 className="w-5 h-5 animate-spin text-[#2f6f44]" />
         계정 정보를 확인하고 있어요…
       </div>
