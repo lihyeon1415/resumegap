@@ -175,7 +175,7 @@ function NavLayout({ children, toast, user, onOpenLogin, onLogout }) {
       </main>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#162419] text-white px-5 py-3.5 rounded-2xl shadow-xl border border-[#2F6F44] text-xs font-bold print:hidden">
+        <div className="site-global-toast fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-[#162419] text-white px-5 py-3.5 rounded-2xl shadow-xl border border-[#2F6F44] text-xs font-bold print:hidden" role="status" aria-live="polite">
           <CheckCircle2 className="w-4 h-4 text-[#86C297] shrink-0" />
           <span>{toast}</span>
         </div>
