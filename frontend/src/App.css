@@ -2235,3 +2235,32 @@ body {
   .loading-line { margin-bottom: 10px; padding: 9px 11px; font-size: 11px; }
   .template-loading { min-height: 130px; padding: 16px; }
 }
+
+/* 작은 화면에서도 주요 메뉴를 숨기지 않고 한 줄로 탐색할 수 있게 한다 */
+@media (max-width: 700px) {
+  .main-navigation-header > div { padding-top: 9px !important; padding-bottom: 8px !important; }
+  .main-navigation-header > div > div { flex-wrap: wrap; row-gap: 8px; }
+  .main-navigation-header > div > div > a img { width: 132px; }
+  .main-navigation-header nav {
+    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 7px 0 1px;
+    border-top: 1px solid #e1ece3;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .main-navigation-header nav::-webkit-scrollbar { display: none; }
+  .main-navigation-header nav a {
+    min-width: max-content;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 9px !important;
+    font-size: 10px;
+  }
+  .main-navigation-header nav a svg { width: 13px; height: 13px; }
+  .site-main-inner { padding-top: 122px !important; }
+}
