@@ -7,6 +7,7 @@ services:
     environment:
       RESUMEGAP_DB_PATH: /data/resumegap.sqlite3
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost,http://localhost:80,https://goodvibe-frontend.vercel.app}
       ONLYOFFICE_INTERNAL_URL: ${ONLYOFFICE_INTERNAL_URL:-http://onlyoffice}
       ONLYOFFICE_BACKEND_URL: ${ONLYOFFICE_BACKEND_URL:-http://backend:8000}
       ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-dev-only-change-this-secret}
