@@ -274,7 +274,7 @@ function AutoGuidePanel() {
     <div
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="w-full rounded-3xl border border-[#e5e7eb] bg-white px-7 py-8 md:px-12 md:py-9"
+      className="home-guide-panel w-full rounded-3xl border border-[#e5e7eb] bg-white px-7 py-8 md:px-12 md:py-9"
     >
       <div className="text-center">
         <p className="text-xs font-bold tracking-[0.25em] text-[#2f6f44] uppercase">
@@ -445,10 +445,10 @@ export default function HomePage({ onOpenLogin, onLogin }) {
 
       <div
         ref={contentRef}
-        className="w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-14 space-y-32 md:space-y-36 scroll-mt-24"
+        className="home-content-shell w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-6 md:pt-10 pb-14 space-y-32 md:space-y-36 scroll-mt-24"
       >
         <RevealOnScroll>
-          <section className="space-y-10 md:space-y-11">
+          <section className="home-stats-section space-y-10 md:space-y-11">
             <div className="text-center">
               <p className="text-xs font-bold tracking-[0.22em] text-[#2f6f44] uppercase">
                 PROVEN PERFORMANCE
@@ -570,7 +570,7 @@ export default function HomePage({ onOpenLogin, onLogin }) {
           </section>
         </RevealOnScroll>
 
-        <section ref={servicesSectionRef} className="w-full space-y-4 pt-6 md:pt-0 pb-4">
+        <section ref={servicesSectionRef} className="home-services-section w-full space-y-4 pt-6 md:pt-0 pb-4">
           <RevealOnScroll>
             <div className="text-center space-y-1 pb-2">
               <span
@@ -721,7 +721,7 @@ export default function HomePage({ onOpenLogin, onLogin }) {
         </section>
 
         {/* FAQ */}
-        <section className="max-w-4xl mx-auto space-y-5 rounded-3xl border border-[#d7e2d8] bg-[#fbfdfb] p-6 shadow-xs md:p-8">
+        <section className="home-faq-section max-w-4xl mx-auto space-y-5 rounded-3xl border border-[#d7e2d8] bg-[#fbfdfb] p-6 shadow-xs md:p-8">
           <div className="text-center space-y-1">
             <span className="text-xs font-extrabold text-[#2f6f44] tracking-widest uppercase">FAQ</span>
             <h2 className="text-2xl font-black text-[#162419]">자주 묻는 질문</h2>
@@ -752,7 +752,7 @@ export default function HomePage({ onOpenLogin, onLogin }) {
         </section>
 
         {/* 하단 CTA 배너 */}
-        <section className="max-w-6xl mx-auto bg-[#162419] text-white rounded-3xl p-7 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <section className="home-cta-section max-w-6xl mx-auto bg-[#162419] text-white rounded-3xl p-7 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1.5 text-center md:text-left">
             <h2 className="text-xl md:text-2xl font-black">고민하지 말고, 굿바이브와 함께 지금 시작하세요.</h2>
             <p className="text-xs text-[#b5d9be]">로그인하시면 작성 중인 이력서와 자기소개서를 언제든 이어서 관리할 수 있습니다.</p>
