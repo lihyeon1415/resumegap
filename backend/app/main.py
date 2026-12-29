@@ -60,12 +60,18 @@ async def validation_exception_handler(request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": safe_errors})
 
 
+default_cors_origins = ",".join(
+    [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost",
+        "http://localhost:80",
+        "https://goodvibe-frontend.vercel.app",
+    ]
+)
 cors_origins = [
     origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
+    for origin in os.getenv("CORS_ORIGINS", default_cors_origins).split(",")
     if origin.strip()
 ]
 
@@ -91,13 +97,14 @@ async def guest_session(request: Request, call_next):
     guest_store.touch(session_id)
     response = await call_next(request)
     if should_set_cookie:
+        is_https = request.url.scheme == "https"
         response.set_cookie(
             "resumegap_guest",
             session_id,
             max_age=24 * 60 * 60,
             httponly=True,
-            samesite="lax",
-            secure=False,
+            samesite="none" if is_https else "lax",
+            secure=is_https,
         )
     return response
 
