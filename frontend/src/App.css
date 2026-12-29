@@ -2318,6 +2318,35 @@ body {
 }
 .route-interview .interview-setup-aside .overflow-y-auto p { max-width: 100%; }
 
+/* 질문 가이드·리포트·비밀번호 화면도 동일한 제품 셸로 맞춘다 */
+.route-interview > main.max-w-7xl > section:first-child,
+.route-interview > main.max-w-7xl > div > section,
+.route-interview > main.max-w-7xl aside > section,
+.route-reset-password > main > section,
+.route-report .report-error-state {
+  border-color: #d7e5da !important;
+  border-radius: 24px !important;
+  box-shadow: 0 16px 38px rgba(34, 76, 47, .06) !important;
+}
+.route-interview > main.max-w-7xl > section:first-child {
+  background: linear-gradient(135deg, #f8fcf9, #f3faf5) !important;
+}
+.route-reset-password > main > section { max-width: 620px; margin-right: auto; margin-left: auto; }
+.route-report > .space-y-8 > :first-child {
+  border-color: #d7e5da !important;
+  border-radius: 24px !important;
+  box-shadow: 0 16px 38px rgba(34, 76, 47, .06) !important;
+}
+.report-loading-state { min-height: 320px !important; }
+.report-error-state { padding: 34px 24px !important; }
+
+@media (max-width: 700px) {
+  .route-interview > main.max-w-7xl,
+  .route-reset-password > main,
+  .route-report > .space-y-8 { padding-right: 10px; padding-left: 10px; }
+  .route-report .report-error-state { margin-top: 28px; padding: 26px 17px !important; }
+}
+
 /* 오류·세션 만료 안내를 같은 경고 컴포넌트처럼 표시 */
 .site-main-inner [role="alert"],
 .resource-error,

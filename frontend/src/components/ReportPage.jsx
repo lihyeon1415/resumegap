@@ -130,7 +130,7 @@ export default function ReportPage({ reportData, onReset, embedded = false }) {
 
   if (loading) {
     return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-stone-500">
+      <div className="report-loading-state page-loading-state min-h-[50vh] flex flex-col items-center justify-center gap-3 text-stone-500">
         <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
         <p className="text-sm font-semibold">분석 리포트를 불러오고 있어요...</p>
       </div>
@@ -139,7 +139,7 @@ export default function ReportPage({ reportData, onReset, embedded = false }) {
 
   if (errorMsg || !analysis) {
     return (
-      <div className="max-w-xl mx-auto my-16 bg-white rounded-3xl border border-rose-200 p-8 text-center space-y-4">
+      <div className="report-error-state max-w-xl mx-auto my-16 bg-white rounded-3xl border border-rose-200 p-8 text-center space-y-4">
         <AlertTriangle className="w-8 h-8 text-rose-500 mx-auto" />
         <h2 className="text-lg font-extrabold text-stone-900">리포트를 불러올 수 없습니다</h2>
         <p className="text-xs text-stone-600">{errorMsg || '요청하신 분석 결과가 존재하지 않습니다.'}</p>
