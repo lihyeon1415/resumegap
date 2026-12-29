@@ -1510,6 +1510,38 @@ select:focus {
 .route-feedback > .space-y-10 > :first-child { border-top-color: #b7c4e8; }
 .route-interview .interview-page-intro { background-image: none !important; background-color: #f8fcf9 !important; }
 
+/* 자소서 화면 카드 곡률 보정 */
+.route-cover-letter > .space-y-6 > .space-y-4 {
+  padding: 22px 24px 18px;
+  border: 1px solid #d8e5da;
+  border-radius: 26px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 14px 32px rgba(34, 76, 47, .055);
+}
+.route-cover-letter > .space-y-6 > div.grid > div,
+.route-cover-letter > .space-y-6 > div.grid > label,
+.route-cover-letter > .space-y-6 > div.grid > div > div,
+.route-cover-letter > .space-y-6 > div.grid > div > label {
+  border-radius: 26px !important;
+}
+.route-cover-letter > .space-y-6 > div.grid > div > div.rounded-3xl,
+.route-cover-letter > .space-y-6 > div.grid > div.rounded-3xl {
+  box-shadow: 0 10px 25px rgba(34, 76, 47, .045);
+}
+.route-cover-letter > .space-y-6 .bg-\[\#162419\] {
+  border-radius: 24px !important;
+  box-shadow: 0 16px 30px rgba(13, 41, 24, .14);
+}
+.route-cover-letter > .space-y-6 input,
+.route-cover-letter > .space-y-6 textarea { border-radius: 16px !important; }
+@media (max-width: 700px) {
+  .route-cover-letter > .space-y-6 > .space-y-4 { padding: 18px 15px 15px; border-radius: 21px; }
+  .route-cover-letter > .space-y-6 > div.grid > div,
+  .route-cover-letter > .space-y-6 > div.grid > label,
+  .route-cover-letter > .space-y-6 > div.grid > div > div,
+  .route-cover-letter > .space-y-6 > div.grid > div > label { border-radius: 21px !important; }
+}
+
 /* 라우트별 포인트 컬러와 작업 화면 강조선 */
 .route-resume-builder::before,
 .route-cover-letter::before,
