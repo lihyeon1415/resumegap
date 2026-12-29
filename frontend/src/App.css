@@ -152,6 +152,145 @@
 .home-faq-section { box-shadow: 0 16px 35px rgba(34, 76, 47, .05); }
 .home-cta-section { box-shadow: 0 20px 42px rgba(15, 44, 26, .16); }
 
+/* 홈페이지 본문 정돈: 기존 정보와 기능은 유지하고 계층·간격만 정리 */
+.home-content-shell {
+  max-width: 1320px;
+  padding-top: 72px;
+  padding-bottom: 88px;
+  gap: 112px;
+}
+.home-stats-section > div:first-child {
+  position: relative;
+  overflow: hidden;
+  padding: 42px 42px 39px;
+  border-color: #d2e2d5;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(246,251,247,.9));
+  box-shadow: 0 24px 60px rgba(28, 76, 47, .08);
+}
+.home-stats-section > div:first-child::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(186, 225, 199, .45), rgba(186, 225, 199, 0) 70%);
+  content: '';
+  pointer-events: none;
+}
+.home-stats-section > div:first-child > div:first-child { position: relative; z-index: 1; }
+.home-stats-section > div:first-child > div:first-child > p { color: #197451; font-size: 10px; letter-spacing: .2em; }
+.home-stats-section > div:first-child > div:first-child > h2 { margin-top: 8px; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.06em; }
+.home-stats-section > div:first-child > div.mt-4 {
+  position: relative;
+  z-index: 1;
+  margin-top: 31px;
+  gap: 14px;
+}
+.home-stats-section > div:first-child > div.mt-4 > div {
+  min-height: 142px;
+  justify-content: center;
+  padding: 21px 20px;
+  border-color: #dce9df;
+  border-radius: 20px;
+  background: rgba(255,255,255,.8);
+  box-shadow: 0 8px 24px rgba(41, 82, 51, .045);
+}
+.home-stats-section > div:first-child > div.mt-4 > div > p { font-size: 12px; letter-spacing: .01em; }
+.home-stats-section > div:first-child > div.mt-4 svg { width: 46px; height: 46px; }
+.home-guide-panel {
+  border-color: #d2e2d5;
+  border-radius: 28px !important;
+  background: #fff;
+  box-shadow: 0 22px 55px rgba(28, 76, 47, .07);
+}
+.home-guide-panel > div:first-child > p { color: #197451; font-size: 10px; letter-spacing: .2em; }
+.home-guide-panel > div:first-child > h3 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.06em; }
+.home-guide-panel > div:first-child > p:last-child { max-width: 520px; margin-right: auto; margin-left: auto; font-size: 13px; }
+.home-guide-panel button { min-height: 92px; border-radius: 16px; }
+.home-guide-panel > div.mt-6 { margin-top: 24px; }
+.home-guide-panel > div.mt-6 + div { margin-top: 18px; min-height: 200px; border-radius: 19px; }
+
+.home-services-section { padding-top: 0; }
+.home-services-section > div:first-child { padding-bottom: 18px; }
+.home-services-section > div:first-child span { font-size: 10px; letter-spacing: .2em; }
+.home-services-section > div:first-child h2 { margin-top: 8px; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.06em; }
+.home-services-section > div:first-child p { max-width: 650px; margin: 10px auto 0; font-size: 13px; line-height: 1.7; }
+.home-services-section > div.grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.home-services-section > div.grid > div { grid-column: span 6; min-width: 0; }
+.home-services-section > div.grid > div.lg\:col-span-2 { grid-column: 1 / -1; }
+.home-services-section > div.grid > div a { border-radius: 22px; padding: 5px; box-shadow: 0 16px 36px rgba(34, 76, 47, .07); }
+.home-services-section > div.grid > div a > div { border-radius: 17px; border-color: #e0ebe2; }
+.home-services-section > div.grid > div a h3 { font-size: 18px; letter-spacing: -.04em; }
+.home-services-section > div.grid > div a p { font-size: 12px; line-height: 1.75; }
+.home-services-section > div.grid > div a img { filter: saturate(.88) contrast(1.03); }
+
+.home-faq-section {
+  max-width: 980px;
+  padding: 40px 42px;
+  border-color: #d2e2d5;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #ffffff, #f8fbf8);
+  box-shadow: 0 20px 48px rgba(34, 76, 47, .07);
+}
+.home-faq-section > div:first-child span { font-size: 10px; letter-spacing: .2em; }
+.home-faq-section > div:first-child h2 { margin-top: 8px; font-size: clamp(27px, 3vw, 38px); letter-spacing: -.06em; }
+.home-faq-section > div:last-child { margin-top: 28px; }
+.home-faq-section > div:last-child > div { border-color: #dde9df; border-radius: 15px; background: rgba(255,255,255,.78); }
+.home-faq-section button { min-height: 58px; padding: 0 19px; font-size: 13px; line-height: 1.5; }
+.home-faq-section button span { padding-right: 14px; }
+.home-faq-section button + div { padding: 16px 19px 18px; font-size: 12px; line-height: 1.8; }
+
+.home-cta-section {
+  position: relative;
+  overflow: hidden;
+  max-width: 1320px;
+  min-height: 168px;
+  padding: 38px 46px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #12281b 0%, #1f4a30 58%, #2f6f44 100%);
+}
+.home-cta-section::after {
+  position: absolute;
+  right: -85px;
+  bottom: -150px;
+  width: 360px;
+  height: 360px;
+  border: 1px solid rgba(195, 232, 205, .2);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.home-cta-section > * { position: relative; z-index: 1; }
+.home-cta-section h2 { font-size: clamp(22px, 2.6vw, 31px); letter-spacing: -.045em; }
+.home-cta-section p { font-size: 12px; line-height: 1.7; }
+.home-cta-section button, .home-cta-section a { min-height: 48px; border-radius: 12px; padding-right: 19px; padding-left: 19px; }
+
+@media (max-width: 900px) {
+  .home-content-shell { padding-top: 48px; padding-bottom: 60px; gap: 76px; }
+  .home-services-section > div.grid > div,
+  .home-services-section > div.grid > div.lg\:col-span-2 { grid-column: 1 / -1; }
+  .home-faq-section { padding: 32px 24px; }
+  .home-cta-section { padding: 32px 28px; }
+}
+@media (max-width: 600px) {
+  .home-content-shell { padding-top: 32px; padding-bottom: 42px; gap: 55px; }
+  .home-stats-section > div:first-child { padding: 27px 14px 24px; border-radius: 22px; }
+  .home-stats-section > div:first-child > div.mt-4 { gap: 9px; }
+  .home-stats-section > div:first-child > div.mt-4 > div { min-height: 92px; padding: 15px 8px; }
+  .home-stats-section > div:first-child > div.mt-4 svg { width: 34px; height: 34px; }
+  .home-guide-panel { padding: 25px 15px !important; border-radius: 22px !important; }
+  .home-guide-panel button { min-height: 74px; padding: 11px 5px; }
+  .home-guide-panel > div.mt-6 + div { min-height: 0; padding: 20px 17px; }
+  .home-services-section > div.grid { gap: 11px; }
+  .home-services-section > div.grid > div a { border-radius: 18px; }
+  .home-services-section > div.grid > div a h3 { font-size: 16px; }
+  .home-faq-section { padding: 28px 15px; border-radius: 22px; }
+  .home-faq-section button { min-height: 54px; padding: 0 14px; font-size: 12px; }
+  .home-cta-section { min-height: 0; padding: 28px 20px; border-radius: 22px; }
+}
+
 @media (max-width: 900px) {
   .home-hero-inner { grid-template-columns: 1fr; gap: 52px; padding-top: 102px; }
   .home-hero-copy { max-width: 720px; }
@@ -1357,6 +1496,115 @@ select:focus {
   .document-preview-dialog { width: 100% !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
   .document-preview-header { display: none !important; }
   .resume-template-paper, .cover-letter-template-paper { width: 100% !important; box-shadow: none !important; }
+}
+
+/* 공개 서비스 공통 셸: 모든 내부 페이지에 같은 완성도 적용 */
+.main-navigation-header {
+  border-bottom-color: rgba(188, 205, 192, .72) !important;
+  background: rgba(251, 253, 251, .9) !important;
+  box-shadow: 0 10px 30px rgba(32, 69, 45, .045);
+}
+.main-navigation-header > div { max-width: 1400px; padding-top: 14px !important; padding-bottom: 14px !important; }
+.main-navigation-header nav { gap: 3px; }
+.main-navigation-header nav a {
+  min-height: 42px;
+  width: auto;
+  min-width: 104px;
+  padding: 0 13px;
+  border-radius: 11px !important;
+  font-size: 12px;
+}
+.main-navigation-header nav a[style*="2F6F44"] {
+  border-color: #2f6f44 !important;
+  background: #eef8f1;
+}
+.main-navigation-header > div > div > a img { width: 168px; height: auto; object-fit: contain; }
+
+main:not(:has(.home-hero-stage)) {
+  min-height: calc(100vh - var(--main-navigation-height, 90px));
+}
+main > div.space-y-6,
+main > div.space-y-10 {
+  padding-top: 8px;
+}
+main > div.space-y-6 > :first-child,
+main > div.space-y-10 > :first-child {
+  border-color: #d5e4d8;
+  box-shadow: 0 18px 44px rgba(34, 76, 47, .055);
+}
+main > div.space-y-10 > section:not(.interview-page-intro),
+main > div.space-y-6 > section {
+  border-color: #d8e5da;
+  box-shadow: 0 14px 34px rgba(34, 76, 47, .045);
+}
+main > div.space-y-6 h1,
+main > div.space-y-10 h1 { letter-spacing: -.045em; }
+main > div.space-y-6 button,
+main > div.space-y-10 button,
+main > div.space-y-6 a.button,
+main > div.space-y-10 a.button {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+main > div.space-y-6 button:hover,
+main > div.space-y-10 button:hover,
+main > div.space-y-6 a.button:hover,
+main > div.space-y-10 a.button:hover { transform: translateY(-1px); }
+main > div.space-y-6 input,
+main > div.space-y-6 textarea,
+main > div.space-y-6 select,
+main > div.space-y-10 input,
+main > div.space-y-10 textarea,
+main > div.space-y-10 select { box-shadow: 0 2px 8px rgba(34, 76, 47, .025); }
+
+/* 기업 분석·AI 코칭 */
+main > div.space-y-10 > section.relative {
+  border-radius: 28px;
+  box-shadow: 0 22px 55px rgba(34, 76, 47, .08);
+}
+main > div.space-y-10 > section.relative h1,
+main > div.space-y-10 > section.relative h2 { letter-spacing: -.05em; }
+main > div.space-y-10 > section.bg-white,
+main > div.space-y-10 > section.rounded-3xl {
+  border-radius: 24px;
+}
+
+/* 이력서·자소서 작업 화면 */
+main > div.space-y-6 > div.grid > div > div,
+main > div.space-y-6 > div.grid > section {
+  border-color: #d8e5da;
+  box-shadow: 0 12px 30px rgba(34, 76, 47, .04);
+}
+main > div.space-y-6 .rounded-3xl { border-radius: 22px; }
+
+/* 모의면접 화면 */
+.interview-page { color: #162419; }
+.interview-page .interview-page-intro {
+  padding: 25px 27px;
+  border: 1px solid #d6e5d9;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f8fcf9 0%, #eef8f1 100%);
+  box-shadow: 0 14px 35px rgba(34, 76, 47, .055);
+}
+.interview-page .interview-setup-panel,
+.interview-page .interview-setup-aside > *,
+.interview-page .interview-process { border-color: #d6e5d9 !important; box-shadow: 0 12px 28px rgba(34, 76, 47, .045); }
+.interview-page .interview-setup-panel { border-radius: 22px; }
+.interview-page .interview-process { border-radius: 18px; }
+.interview-page .interview-setup-aside > * { border-radius: 18px; }
+
+@media (max-width: 900px) {
+  .main-navigation-header > div { padding-right: 12px !important; padding-left: 12px !important; }
+  .main-navigation-header > div > div { gap: 10px; }
+  .main-navigation-header nav a { min-width: 88px; padding: 0 9px; font-size: 11px; }
+  .main-navigation-header > div > div > a img { width: 142px; }
+}
+@media (max-width: 700px) {
+  .main-navigation-header > div { padding-top: 10px !important; padding-bottom: 10px !important; }
+  .main-navigation-header nav { display: none; }
+  .main-navigation-header > div > div > a img { width: 150px; }
+  main > div.space-y-6,
+  main > div.space-y-10 { padding-top: 0; }
+  .interview-page .interview-page-intro { padding: 19px 16px; border-radius: 18px; }
 }
 /* ==========================================================================
    "한눈에 보기" 카드 내부 대각선 사선 이미지 배치 (오른쪽 이동 + 진하고 선명하게)
