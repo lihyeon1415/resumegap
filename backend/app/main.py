@@ -7,10 +7,24 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-BACKEND_DIR = Path(__file__).resolve().parents[1]
+APP_DIR = Path(__file__).resolve().parent
+BACKEND_DIR = APP_DIR.parent
+PROJECT_DIR = BACKEND_DIR.parent
+configured_frontend_dist = os.getenv("FRONTEND_DIST_DIR", "").strip()
+frontend_dist_candidates = [
+    Path(configured_frontend_dist) if configured_frontend_dist else None,
+    PROJECT_DIR / "frontend-dist",
+    PROJECT_DIR / "frontend" / "dist",
+    BACKEND_DIR / "frontend-dist",
+]
+FRONTEND_DIST_DIR = next(
+    (candidate for candidate in frontend_dist_candidates if candidate and candidate.is_dir()),
+    PROJECT_DIR / "frontend-dist",
+)
 load_dotenv(ROOT_DIR / ".env", override=False)
 load_dotenv(BACKEND_DIR / ".env", override=False)
 
@@ -123,7 +137,10 @@ app.include_router(cover_letter.router)
 
 
 @app.get("/", tags=["root"])
-def read_root() -> dict[str, str]:
+def read_root():
+    index_file = FRONTEND_DIST_DIR / "index.html"
+    if index_file.is_file():
+        return FileResponse(index_file)
     return {
         "name": "ResumeGap API",
         "status": "ok",
@@ -196,3 +213,13 @@ async def direct_parse_custom_template(
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# When the frontend is bundled into the backend image, serve the Vite build
+# from the same origin while keeping all API routes above this mount intact.
+if FRONTEND_DIST_DIR.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=FRONTEND_DIST_DIR, html=True),
+        name="frontend",
+    )
