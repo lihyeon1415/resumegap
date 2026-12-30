@@ -43,9 +43,9 @@
   align-items: center;
   gap: clamp(42px, 7vw, 118px);
   width: min(1280px, calc(100% - 56px));
-  min-height: min(760px, 100svh);
+  min-height: min(720px, 92svh);
   margin: 0 auto;
-  padding: clamp(90px, 11vh, 126px) 0 96px;
+  padding: clamp(86px, 10vh, 112px) 0 76px;
 }
 .home-hero-copy { max-width: 650px; }
 .home-hero-kicker {
@@ -59,10 +59,10 @@
 }
 .home-hero-kicker-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ca379; box-shadow: 0 0 0 5px rgba(76, 163, 121, .13); }
 .home-hero-copy h1 {
-  max-width: 720px;
+  max-width: 640px;
   margin: 24px 0 20px;
   color: #112e24;
-  font-size: clamp(43px, 5.5vw, 78px);
+  font-size: clamp(40px, 4.8vw, 64px);
   font-weight: 850;
   letter-spacing: -.065em;
   line-height: 1.09;

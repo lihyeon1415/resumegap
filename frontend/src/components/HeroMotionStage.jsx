@@ -31,9 +31,11 @@ export default function HeroMotionStage({ onScrollDown }) {
             GOODVIBE AI · CAREER COACH
           </div>
           <h1 id="home-hero-title">
-            채용공고를 기준으로
+            채용공고부터
             <br />
-            <span>지원 준비를</span> 연결하세요.
+            <span>면접까지</span>
+            <br />
+            한 흐름으로 준비하세요.
           </h1>
           <p>
             이력서·자소서 작성부터 기업 분석, AI 코칭, 모의면접까지.
