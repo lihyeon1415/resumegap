@@ -1939,6 +1939,196 @@ body {
 .login-header-gradient + form { background: linear-gradient(180deg, #ffffff, #f8fcf9); }
 .login-header-gradient ~ form input { border-radius: 13px !important; }
 
+/* 전 화면 최종 스타일 패스: 제품의 첫인상과 작업 밀도를 함께 정리 */
+.main-navigation-header {
+  border-bottom-color: rgba(191, 216, 198, .9) !important;
+  background: rgba(251, 253, 251, .92) !important;
+  box-shadow: 0 10px 30px rgba(29, 74, 44, .06);
+}
+.main-navigation-header > div { max-width: 1380px; }
+.main-navigation-header nav a { min-height: 44px; border-radius: 12px !important; }
+.main-navigation-header nav a[style*="2px solid #2F6F44"] { background: #edf8f0; box-shadow: inset 0 0 0 1px #b8dcc2; }
+.site-main-inner {
+  min-height: calc(100vh - 82px);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.5), transparent 260px),
+    radial-gradient(circle at 92% 15%, rgba(153, 218, 174, .2), transparent 330px),
+    #eef4ef;
+}
+.site-main-inner > .space-y-6,
+.site-main-inner > .space-y-10,
+.site-main-inner > .space-y-8,
+.site-main-inner > .interview-page { filter: drop-shadow(0 1px 0 rgba(255,255,255,.45)); }
+.site-main-inner h1 { font-size: clamp(29px, 3.1vw, 46px) !important; line-height: 1.16 !important; }
+.site-main-inner h2 { font-size: clamp(19px, 2vw, 28px); }
+.site-main-inner h3 { font-weight: 800; }
+.site-main-inner input:not([type="checkbox"]):not([type="radio"]),
+.site-main-inner textarea,
+.site-main-inner select {
+  min-height: 46px;
+  border-color: #c4dbc9 !important;
+  background: #f8fcf9 !important;
+  box-shadow: inset 0 1px 2px rgba(22, 67, 38, .025);
+}
+.site-main-inner input:not([type="checkbox"]):not([type="radio"]):hover,
+.site-main-inner textarea:hover,
+.site-main-inner select:hover { border-color: #9ccca9 !important; }
+.site-main-inner button:not(.interview-page button),
+.site-main-inner .button { font-weight: 800; }
+.site-main-inner .bg-emerald-700 { background-color: #087b60 !important; }
+.site-main-inner .text-emerald-700 { color: #087b60 !important; }
+.site-main-inner .text-slate-900,
+.site-main-inner .text-stone-900 { color: #102f22 !important; }
+.site-main-inner .text-slate-600,
+.site-main-inner .text-stone-600 { color: #5c7163 !important; }
+
+/* 결과·입력 패널의 공통 리듬 */
+.site-main-inner .rounded-3xl,
+.site-main-inner .rounded-\[28px\] { border-radius: 25px !important; }
+.site-main-inner .rounded-2xl { border-radius: 17px !important; }
+.site-main-inner .border-slate-200,
+.site-main-inner .border-stone-200,
+.site-main-inner .border-stone-200\/90,
+.site-main-inner .border-stone-200\/80 { border-color: #d8e8dc !important; }
+.site-main-inner .shadow-sm,
+.site-main-inner .shadow-xs { box-shadow: 0 12px 28px rgba(30, 74, 45, .06) !important; }
+
+/* 페이지별 포인트는 유지하되 카드 표면은 같은 제품으로 보이게 합니다. */
+.route-resume-builder .bg-\[\#162419\],
+.route-cover-letter .bg-\[\#162419\] { background: linear-gradient(135deg, #102f22, #1b4b34) !important; }
+.route-analyze .bg-\[\#FAF8F5\] { background: #fffaf0 !important; border-color: #eadfc9 !important; }
+.route-feedback .bg-indigo-50,
+.route-feedback .bg-indigo-50\/60 { background: #f2f5ff !important; }
+.route-interview .interview-page-intro h1 { font-size: clamp(27px, 3vw, 42px); }
+.route-interview .interview-page-intro p { color: #5e7465; }
+.route-mypage .mypage-content { background: rgba(255,255,255,.7); }
+.route-mypage .overview-stats-panel .metric-card { min-height: 92px; }
+
+@media (max-width: 700px) {
+  .main-navigation-header > div { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .main-navigation-header nav { justify-content: flex-start; }
+  .site-main-inner h1 { font-size: 30px !important; }
+  .site-main-inner > .space-y-6 > :first-child,
+  .site-main-inner > .space-y-10 > :first-child,
+  .route-report > .space-y-8 > :first-child { border-radius: 21px !important; }
+}
+
+/* 외부 제품 레퍼런스 기반 최종 UI 시스템
+   Vercel의 상태·액션 중심 대시보드와 Notion의 작업공간 구조를 적용합니다. */
+:root {
+  --ui-page: #f5f7f4;
+  --ui-surface: #ffffff;
+  --ui-border: #e1e7e1;
+  --ui-border-strong: #cbd9ce;
+  --ui-ink: #14251a;
+  --ui-muted: #6d7b70;
+  --ui-green: #147a58;
+}
+body { background: var(--ui-page) !important; }
+.main-navigation-header {
+  border-bottom: 1px solid var(--ui-border) !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 1px 4px rgba(15, 35, 22, .04) !important;
+}
+.site-main-inner {
+  background: var(--ui-page) !important;
+  isolation: isolate;
+}
+.site-main-inner::before { display: none !important; }
+.site-main-inner > .space-y-6,
+.site-main-inner > .space-y-10,
+.site-main-inner > .space-y-8,
+.site-main-inner > .interview-page { filter: none; }
+.site-main-inner > .space-y-6 > :first-child,
+.site-main-inner > .space-y-10 > :first-child,
+.route-report > .space-y-8 > :first-child,
+.route-interview main.max-w-7xl > section:first-child {
+  border: 1px solid var(--ui-border) !important;
+  border-top: 3px solid var(--ui-green) !important;
+  border-radius: 16px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: 0 1px 3px rgba(15,35,22,.04) !important;
+}
+.site-main-inner > .space-y-6 > :first-child::after,
+.route-report > .space-y-8 > :first-child::before { display: none !important; }
+.site-main-inner > .space-y-6 > :first-child h1,
+.site-main-inner > .space-y-10 > :first-child h1,
+.route-report > .space-y-8 > :first-child h1 { color: var(--ui-ink) !important; font-size: clamp(27px, 3vw, 40px) !important; letter-spacing: -.05em; }
+.site-main-inner > .space-y-6 > :first-child p,
+.site-main-inner > .space-y-10 > :first-child p,
+.route-report > .space-y-8 > :first-child p { color: var(--ui-muted) !important; }
+.site-main-inner > .space-y-6 > div.grid > div,
+.site-main-inner > .space-y-6 > div.grid > section,
+.site-main-inner > .space-y-10 > div.grid > div,
+.site-main-inner > .space-y-10 > div.grid > section,
+.site-main-inner > .space-y-10 > section.grid > section,
+.route-report > .space-y-8 > :not(:first-child),
+.route-interview main.max-w-7xl > div > section,
+.route-interview main.max-w-7xl > div > aside > section {
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 14px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: 0 1px 3px rgba(15,35,22,.035) !important;
+}
+.site-main-inner > .space-y-6 > div.grid > div:hover,
+.site-main-inner > .space-y-10 > div.grid > section:hover,
+.site-main-inner > .space-y-10 > section.grid > section:hover { transform: none; border-color: var(--ui-border-strong) !important; box-shadow: 0 5px 16px rgba(15,35,22,.06) !important; }
+.site-main-inner input:not([type="checkbox"]):not([type="radio"]),
+.site-main-inner textarea,
+.site-main-inner select { min-height: 42px; border: 1px solid var(--ui-border-strong) !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; }
+.site-main-inner input:focus,
+.site-main-inner textarea:focus,
+.site-main-inner select:focus { border-color: var(--ui-green) !important; box-shadow: 0 0 0 3px rgba(20,122,88,.12) !important; }
+.site-main-inner button:not(.interview-page button),
+.site-main-inner .button { min-height: 40px; border-radius: 8px; box-shadow: none; }
+.site-main-inner .button-primary,
+.site-main-inner .bg-emerald-700,
+.site-main-inner .bg-emerald-800 { background: var(--ui-green) !important; }
+.site-main-inner .bg-emerald-700:hover,
+.site-main-inner .bg-emerald-800:hover { background: #0e6348 !important; }
+.site-main-inner .rounded-3xl,
+.site-main-inner .rounded-\[28px\] { border-radius: 14px !important; }
+.site-main-inner .rounded-2xl { border-radius: 10px !important; }
+.site-main-inner .shadow-sm,
+.site-main-inner .shadow-xs { box-shadow: 0 1px 3px rgba(15,35,22,.04) !important; }
+
+/* 홈도 장식보다 제품 흐름과 CTA가 먼저 읽히는 라이트 랜딩으로 전환 */
+.home-hero-stage {
+  color: var(--ui-ink) !important;
+  background: #f4f7f3 !important;
+}
+.home-hero-stage::after { display: none; }
+.home-hero-copy h1 { color: var(--ui-ink) !important; }
+.home-hero-copy h1 span { color: var(--ui-green) !important; }
+.home-hero-copy > p,
+.home-hero-note { color: var(--ui-muted) !important; }
+.home-hero-kicker { color: var(--ui-green) !important; }
+.home-hero-grid { opacity: .12; }
+.home-dashboard-window { border-color: #dfe8df; background: #fff; box-shadow: 0 18px 42px rgba(15,35,22,.08); }
+.home-hero-primary { background: var(--ui-green); border-color: var(--ui-green); box-shadow: none; }
+.home-hero-primary:hover { background: #0e6348; box-shadow: none; }
+.home-stats-section > div:first-child,
+.home-guide-panel,
+.home-faq-section { box-shadow: 0 1px 3px rgba(15,35,22,.04); }
+.home-services-section > div.grid > div a { box-shadow: 0 1px 3px rgba(15,35,22,.04); }
+
+/* 마이페이지는 Notion형 왼쪽 작업공간 + 오른쪽 콘텐츠 구조로 고정 */
+.route-mypage .mypage-container { gap: 16px; }
+.route-mypage .mypage-sidebar { border: 1px solid var(--ui-border); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(15,35,22,.04); }
+.route-mypage .workspace-nav-item { border-radius: 8px; }
+.route-mypage .workspace-nav-item.selected { background: #eaf5ef; color: #106847; box-shadow: none; }
+.route-mypage .mypage-content { border: 1px solid var(--ui-border); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(15,35,22,.04); }
+.route-mypage .resume-card,
+.route-mypage .cover-letter-group,
+.route-mypage .document-card,
+.route-mypage .saved-job-card,
+.route-mypage .interview-card,
+.route-mypage .trash-item { border-radius: 10px; box-shadow: none; }
+
+/* 로그인/재설정은 제품 헤더와 같은 밀도의 단일 폼 화면 */
+.login-header-gradient { background: #123c2a !important; }
+.route-reset-password > main > section { border-radius: 16px !important; background: #fff !important; box-shadow: 0 1px 4px rgba(15,35,22,.05) !important; }
+
 /* 내부 작업 화면 디테일 보정 */
 .page-section-heading {
   align-items: flex-start;
