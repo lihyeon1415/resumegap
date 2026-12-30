@@ -1,9 +1,9 @@
-import { ArrowRight, CheckCircle2, ChevronDown, FileText, MessageSquareHeart, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, FileText, MessageSquareHeart, Sparkles, Target } from 'lucide-react';
 
 const FLOW_ITEMS = [
-  { label: '이력서', note: '경험 정리', icon: FileText, tone: 'mint' },
-  { label: '자소서', note: '문장 코칭', icon: Sparkles, tone: 'lilac' },
-  { label: '면접', note: '실전 연습', icon: MessageSquareHeart, tone: 'peach' },
+  { label: '서류', note: '이력서·자소서', icon: FileText, tone: 'mint' },
+  { label: '공고 분석', note: '요구조건 정리', icon: Target, tone: 'lilac' },
+  { label: '면접', note: '질문·답변 연습', icon: MessageSquareHeart, tone: 'peach' },
 ];
 
 export default function HeroMotionStage({ onScrollDown }) {
@@ -31,14 +31,14 @@ export default function HeroMotionStage({ onScrollDown }) {
             GOODVIBE AI · CAREER COACH
           </div>
           <h1 id="home-hero-title">
-            지원 준비를
+            채용공고를 기준으로
             <br />
-            <span>한 흐름으로</span> 완성하세요.
+            <span>지원 준비를</span> 연결하세요.
           </h1>
           <p>
-            이력서부터 자기소개서, 채용공고 분석, 모의면접까지.
+            이력서·자소서 작성부터 기업 분석, AI 코칭, 모의면접까지.
             <br className="hidden sm:block" />
-            지원 직무에 맞춘 준비 과정을 한 곳에서 이어갑니다.
+            하나의 공고를 기준으로 준비 과정을 한 곳에서 이어갑니다.
           </p>
           <div className="home-hero-actions">
             <button type="button" className="home-hero-primary" onClick={handleStageClick}>
@@ -59,15 +59,15 @@ export default function HeroMotionStage({ onScrollDown }) {
                 <i /><i /><i />
               </div>
               <span>goodvibe / my preparation</span>
-              <span className="home-dashboard-status">준비 중</span>
+              <span className="home-dashboard-status">FLOW</span>
             </div>
             <div className="home-dashboard-content">
               <div className="home-dashboard-heading">
                 <div>
                   <span>이번 지원 준비</span>
-                  <strong>영상 PD 포지션</strong>
+                  <strong>직무 맞춤 준비</strong>
                 </div>
-                <b>64%</b>
+                <b>4 STEP</b>
               </div>
               <div className="home-dashboard-track"><span /></div>
               <div className="home-dashboard-flow">

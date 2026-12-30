@@ -112,7 +112,7 @@
 .home-dashboard-heading strong { color: #16372a; font-size: 23px; letter-spacing: -.05em; }
 .home-dashboard-heading > b { color: #087b60; font-size: 32px; letter-spacing: -.06em; }
 .home-dashboard-track { height: 8px; margin-top: 20px; overflow: hidden; border-radius: 99px; background: #e7f0e9; }
-.home-dashboard-track span { display: block; width: 64%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #087b60, #65c39a); }
+.home-dashboard-track span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #087b60, #65c39a); }
 .home-dashboard-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
 .home-dashboard-flow-item { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 9px; border: 1px solid #e9f0eb; border-radius: 13px; background: #fcfefd; }
 .home-dashboard-icon { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 9px; }
